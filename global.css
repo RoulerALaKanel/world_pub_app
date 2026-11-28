@@ -1,0 +1,80 @@
+/*
+  Tailwind CSS (web only) for shadcn/ui components such as mapcn.
+  Preflight (Tailwind's CSS reset) is deliberately NOT imported: it would
+  restyle the whole react-native-web app. Only the theme and utilities load.
+*/
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@source "./components/ui";
+
+/* shadcn tokens, aligned on src/theme/tokens.ts.
+   Default = "Noir & Blanc" theme; `.dark` (set on the map wrapper) = dark theme. */
+:root {
+  --radius: 0.75rem;
+  --background: #FFFFFF;
+  --foreground: #0A0A0A;
+  --card: #FFFFFF;
+  --card-foreground: #0A0A0A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0A0A0A;
+  --primary: #111111;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F5F5F5;
+  --secondary-foreground: #0A0A0A;
+  --muted: #ECECEC;
+  --muted-foreground: #555555;
+  --accent: #ECECEC;
+  --accent-foreground: #0A0A0A;
+  --destructive: #CC2222;
+  --border: rgba(0, 0, 0, 0.09);
+  --input: rgba(0, 0, 0, 0.09);
+  --ring: #111111;
+}
+
+.dark {
+  --background: #0F0F13;
+  --foreground: #F0F0F5;
+  --card: #1A1A24;
+  --card-foreground: #F0F0F5;
+  --popover: #1A1A24;
+  --popover-foreground: #F0F0F5;
+  --primary: #7B3FE4;
+  --primary-foreground: #FFFFFF;
+  --secondary: #13131C;
+  --secondary-foreground: #F0F0F5;
+  --muted: #13131C;
+  --muted-foreground: #9090A8;
+  --accent: #2A2A3C;
+  --accent-foreground: #F0F0F5;
+  --destructive: #F09595;
+  --border: #2A2A3C;
+  --input: #2A2A3C;
+  --ring: #7B3FE4;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
