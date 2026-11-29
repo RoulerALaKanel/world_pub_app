@@ -57,6 +57,11 @@ All queries go through a layered pipeline in `src/lib/`:
 
 `src/context/AuthContext.tsx` exposes `{ user, session, profile, loading, signIn, signUp, signOut, refreshProfile }`. Profile is cached with `CacheTTL.MEDIUM` and invalidated on auth state changes. Always use `useAuth()` hook — never call supabase auth directly from screens.
 
+Email confirmation is on in production: `signUp` returns `needsConfirmation` → `app/auth/check-email.tsx`
+(resend with cooldown). The email link (PKCE flow, `flowType: 'pkce'`) reopens the app on
+`worldpub://auth/confirm?code=…` → `app/auth/confirm.tsx` → `confirmEmail(code)`. `worldpub://auth/confirm`
+and `exp://**` are in the project's Redirect URLs. The local mock auto-confirms (session on sign-up).
+
 `src/context/CartContext.tsx` exposes `{ items, addItem, removeItem, clearCart, total, count }` for the marketplace cart flow.
 
 ### Commission System

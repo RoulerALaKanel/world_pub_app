@@ -6,6 +6,8 @@ export default function AuthLayout() {
       <Stack.Screen name="landing" />
       <Stack.Screen name="login" />
       <Stack.Screen name="register" />
+      <Stack.Screen name="check-email" />
+      <Stack.Screen name="confirm" />
       <Stack.Screen name="onboarding" />
       <Stack.Screen name="verify-identity" />
     </Stack>
