@@ -156,6 +156,7 @@ authenticated / service_role: this restores them (RLS still filters), plus the d
 `20261129130000_revoke_public_execute_internal_functions` — internal helpers (`increment_wallet`, `credit_balance`…)
 were callable by anyone through PUBLIC. A new function that must not be an RPC: `REVOKE EXECUTE … FROM PUBLIC, anon, authenticated`
 (revoking from anon / authenticated alone is not enough)
+`20261129140000_schedule_commission_pack_renewal` — enables pg_cron and schedules `renew_commission_packs()` every hour
 
 All tables use RLS. Always `enable row level security` and add explicit policies for any new table — never use `USING (true)`.
 
