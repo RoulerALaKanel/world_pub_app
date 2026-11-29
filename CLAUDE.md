@@ -151,6 +151,11 @@ negotiation, reviews, boosts, withdrawals, invoices, protected profile columns
 `20261126130000_admin_withdrawals` — profiles.is_admin, admin RPCs to pay / reject withdrawals and verify IBANs
 `20261127120000_commission_pack_subscriptions` — packs become monthly subscriptions
 `20261127130000_fees_10_percent_each_side` — 10% seller commission + 10% buyer fee, half the buyer fee kept on cancellation
+`20261129120000_restore_data_api_grants` — recent Supabase projects no longer grant table privileges to anon /
+authenticated / service_role: this restores them (RLS still filters), plus the default privileges
+`20261129130000_revoke_public_execute_internal_functions` — internal helpers (`increment_wallet`, `credit_balance`…)
+were callable by anyone through PUBLIC. A new function that must not be an RPC: `REVOKE EXECUTE … FROM PUBLIC, anon, authenticated`
+(revoking from anon / authenticated alone is not enough)
 
 All tables use RLS. Always `enable row level security` and add explicit policies for any new table — never use `USING (true)`.
 
