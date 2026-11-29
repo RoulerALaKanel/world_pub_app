@@ -28,7 +28,9 @@ Deno.serve(async (req: Request) => {
       amount: cents,
       currency,
       metadata: { kind: 'wallet_deposit', user_id: user.id },
-      automatic_payment_methods: { enabled: true },
+      // Card only: a wallet credit must not come from a reversible or deferred method
+      // (SEPA debit, Klarna…) — the money could be spent before the payment fails.
+      payment_method_types: ['card'],
     });
 
     return json({ clientSecret: paymentIntent.client_secret });
