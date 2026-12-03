@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { Session, User } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
 import { supabase } from '../lib/supabase';
 import { Profile } from '../lib/database.types';
 import { withRetry } from '../lib/apiClient';
@@ -12,7 +13,11 @@ interface AuthContextType {
   profile: Profile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
+  /** needsConfirmation: account created without a session, the email must be confirmed first */
+  signUp: (email: string, password: string) => Promise<{ error: Error | null; needsConfirmation: boolean }>;
+  resendConfirmation: (email: string) => Promise<{ error: Error | null }>;
+  /** Exchange the code from the confirmation link (worldpub://auth/confirm?code=…) for a session */
+  confirmEmail: (code: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -20,6 +25,16 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
 
 const profileCacheKey = (uid: string) => `profile:${uid}`;
+
+const toError = (err: unknown) => (err instanceof Error ? err : new Error(String(err)));
+
+/**
+ * Where the confirmation email link sends the user once the address is confirmed:
+ * worldpub://auth/confirm in a store build, exp://…/--/auth/confirm in Expo Go,
+ * https://<site>/auth/confirm on web. Must be listed in the project's Redirect URLs
+ * (Supabase > Authentication > URL Configuration), otherwise Supabase falls back to the Site URL.
+ */
+const confirmRedirectUrl = () => Linking.createURL('/auth/confirm');
 
 async function fetchProfileWithRetry(userId: string): Promise<Profile | null> {
   const cacheKey = profileCacheKey(userId);
@@ -112,12 +127,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = async (email: string, password: string) => {
     try {
-      const { error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: confirmRedirectUrl() },
+      });
       if (error) logger.warn('auth_sign_up_failed', { email });
-      return { error: error ?? null };
+      return { error: error ?? null, needsConfirmation: !error && !data.session };
     } catch (err) {
       logger.captureError('auth_sign_up_error', err);
-      return { error: err instanceof Error ? err : new Error(String(err)) };
+      return { error: toError(err), needsConfirmation: false };
+    }
+  };
+
+  const resendConfirmation = async (email: string) => {
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: confirmRedirectUrl() },
+      });
+      if (error) logger.warn('auth_resend_confirmation_failed', { status: error.status });
+      return { error: error ?? null };
+    } catch (err) {
+      logger.captureError('auth_resend_confirmation_error', err);
+      return { error: toError(err) };
+    }
+  };
+
+  const confirmEmail = async (code: string) => {
+    try {
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) logger.warn('auth_confirm_email_failed', { status: error.status, message: error.message });
+      return { error: error ?? null };
+    } catch (err) {
+      logger.captureError('auth_confirm_email_error', err);
+      return { error: toError(err) };
     }
   };
 
@@ -142,7 +187,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, profile, loading, signIn, signUp, signOut, refreshProfile }}>
+    <AuthContext.Provider value={{
+      user, session, profile, loading, signIn, signUp, resendConfirmation, confirmEmail, signOut, refreshProfile,
+    }}>
       {children}
     </AuthContext.Provider>
   );

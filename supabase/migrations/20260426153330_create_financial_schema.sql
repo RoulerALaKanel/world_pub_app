@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS wallets (
   total_earned integer NOT NULL DEFAULT 0,
   total_spent integer NOT NULL DEFAULT 0,
   is_exclusive boolean NOT NULL DEFAULT false,
-  referral_code text UNIQUE NOT NULL DEFAULT encode(gen_random_bytes(5), 'hex'),
+  referral_code text UNIQUE NOT NULL DEFAULT encode(extensions.gen_random_bytes(5), 'hex'),
   referred_by uuid REFERENCES profiles(id) ON DELETE SET NULL,
   created_at timestamptz DEFAULT now(),
   updated_at timestamptz DEFAULT now()

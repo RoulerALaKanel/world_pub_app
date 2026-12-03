@@ -22,6 +22,9 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
+    // The confirmation link returns ?code=… to app/auth/confirm.tsx, which exchanges it
+    // (confirmEmail in AuthContext). The PKCE verifier stays on the device that signed up.
+    flowType: 'pkce',
   },
   global: {
     headers: { 'x-client-info': 'collabify/1.0.0' },

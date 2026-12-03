@@ -1,6 +1,23 @@
 // English versions of the French UI strings: key = French text (trimmed), value = English.
 // Used by tr() (src/i18n/tr.ts). Find untranslated strings with: node scripts/i18n-wrap.mjs --check
 const EN: Record<string, string> = {
+  "Activation de votre compte…": "Activating your account…",
+  "Adresse confirmée": "Email confirmed",
+  "Ce lien de confirmation n'est plus valide. Connectez-vous pour en recevoir un nouveau.": "This confirmation link is no longer valid. Sign in to get a new one.",
+  "Changer d'adresse email": "Use a different email",
+  "Confirmez votre adresse": "Confirm your email",
+  "Email renvoyé": "Email sent again",
+  "Envoi impossible": "Could not send",
+  "J'ai confirmé, me connecter": "I've confirmed, sign in",
+  "Lien expiré": "Link expired",
+  "Nous avons envoyé un lien de confirmation à": "We sent a confirmation link to",
+  "Ouvrez-le depuis ce téléphone : l'app s'ouvrira et votre compte sera activé.": "Open it on this phone: the app will open and your account will be activated.",
+  "Pensez à vérifier vos courriers indésirables.": "Remember to check your spam folder.",
+  "Renvoyer l'email": "Resend email",
+  "Renvoyer l'email ({0} s)": "Resend email ({0} s)",
+  "Réessayez dans quelques minutes.": "Try again in a few minutes.",
+  "Un nouveau lien de confirmation a été envoyé.": "A new confirmation link has been sent.",
+  "Votre compte est activé. Connectez-vous pour continuer.": "Your account is activated. Sign in to continue.",
   "Accès réservé aux administrateurs": "Administrators only",
   "Administration": "Administration",
   "Aucun retrait.": "No withdrawals.",

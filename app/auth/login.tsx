@@ -57,6 +57,11 @@ export default function LoginScreen() {
       });
 
       if (error) {
+        if (error.code === 'email_not_confirmed' || error.message.includes('Email not confirmed')) {
+          // Account created but never confirmed: back to the screen that resends the link
+          router.push({ pathname: '/auth/check-email', params: { email: email.trim().toLowerCase(), justSent: '0' } });
+          return;
+        }
         Alert.alert(tr('Connexion impossible'), localizeAuthError(error.message));
         logger.warn('login_auth_error', { code: error.status, message: error.message });
         return;
