@@ -15,8 +15,10 @@ import { logger } from '../../../src/lib/logger';
 import { containsPersonalInfo } from '../../../src/lib/messageFilter';
 import { Message, Profile } from '../../../src/lib/database.types';
 import { useTheme } from '../../../src/theme/ThemeContext';
-import { ChevronLeft, Send, Shield } from 'lucide-react-native';
+import { ChevronLeft, Send, Shield, MoreVertical } from 'lucide-react-native';
 
+import { useBlockedIds } from '../../../src/lib/safety';
+import { SafetyMenu } from '../../../src/components/SafetyMenu';
 import { tr, locale } from '../../../src/i18n/tr';
 function isOnline(lastSeen?: string | null): boolean {
   if (!lastSeen) return false;
@@ -34,6 +36,8 @@ export default function ConversationScreen() {
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [safety, setSafety] = useState<{ messageId?: string } | null>(null);
+  const blockedIds = useBlockedIds();
   const flatRef = useRef<FlatList>(null);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
@@ -118,7 +122,7 @@ export default function ConversationScreen() {
     setText('');
     setSending(true);
     try {
-      await withRetry(() =>
+      const { error } = await withRetry(async () =>
         supabase.from('messages').insert({
           conversation_id: convId,
           sender_id: user.id,
@@ -126,6 +130,12 @@ export default function ConversationScreen() {
           is_read: false,
         })
       );
+      if (error) {
+        Alert.alert(tr('Message non envoyé'), error.message.includes('blocked')
+          ? tr('Vous ne pouvez plus échanger avec cet utilisateur.')
+          : tr('Une erreur est survenue. Réessayez.'));
+        throw error;
+      }
       supabase.from('conversations')
         .update({ last_message_at: new Date().toISOString() })
         .eq('id', convId)
@@ -174,6 +184,11 @@ export default function ConversationScreen() {
             {online ? tr('En ligne') : tr('Hors ligne')}
           </Text>
         </View>
+        {partner && (
+          <TouchableOpacity onPress={() => setSafety({})} accessibilityLabel={tr('Signaler ou bloquer')} hitSlop={12}>
+            <MoreVertical size={20} color={theme.textSecondary} strokeWidth={2} />
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Messages + barre de saisie dans KeyboardAvoidingView */}
@@ -192,7 +207,11 @@ export default function ConversationScreen() {
           renderItem={({ item: msg }) => {
             const isMine = msg.sender_id === user?.id;
             return (
-              <View style={[
+              <TouchableOpacity
+                activeOpacity={0.8}
+                disabled={isMine}
+                onLongPress={() => setSafety({ messageId: msg.id })}
+                style={[
                 styles.bubble,
                 isMine
                   ? [styles.bubbleMine, { backgroundColor: theme.accent }]
@@ -204,7 +223,7 @@ export default function ConversationScreen() {
                 <Text style={[styles.bubbleTime, { color: isMine ? 'rgba(255,255,255,0.5)' : theme.textMuted }]}>
                   {new Date(msg.created_at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}
                 </Text>
-              </View>
+              </TouchableOpacity>
             );
           }}
         />
@@ -215,6 +234,11 @@ export default function ConversationScreen() {
           <Text style={[styles.securityText, { color: theme.textMuted }]}>
             {tr('Les coordonnées personnelles sont protégées — échangez uniquement via l\'app')}</Text>
         </View>
+        {partner && blockedIds.has(partner.id) ? (
+          <TouchableOpacity style={[styles.inputRow, { borderTopColor: theme.border, justifyContent: 'center' }]} onPress={() => setSafety({})}>
+            <Text style={[styles.securityText, { color: theme.textSecondary, textAlign: 'center' }]}>{tr('Utilisateur bloqué. Touchez pour débloquer.')}</Text>
+          </TouchableOpacity>
+        ) : (
         <View style={[styles.inputRow, { borderTopColor: theme.border, backgroundColor: theme.background }]}>
           <TextInput
             style={[styles.input, { backgroundColor: theme.surface, color: theme.textPrimary, borderColor: theme.border }]}
@@ -235,7 +259,11 @@ export default function ConversationScreen() {
             }
           </TouchableOpacity>
         </View>
+        )}
       </KeyboardAvoidingView>
+      {partner && (
+        <SafetyMenu targetId={partner.id} messageId={safety?.messageId} visible={!!safety} onClose={() => setSafety(null)} />
+      )}
     </SafeAreaView>
   );
 }

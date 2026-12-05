@@ -74,6 +74,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="wallet" options={{ href: null }} />
       <Tabs.Screen name="orders" options={{ href: null }} />
       <Tabs.Screen name="admin-withdrawals" options={{ href: null }} />
+      <Tabs.Screen name="admin-reports" options={{ href: null }} />
       <Tabs.Screen name="security" options={{ href: null }} />
       <Tabs.Screen name="personal-data" options={{ href: null }} />
       <Tabs.Screen name="notifications" options={{ href: null }} />

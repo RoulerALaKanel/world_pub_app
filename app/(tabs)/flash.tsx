@@ -11,6 +11,7 @@ import { BackHeader } from '../../src/components/BackHeader';
 import { callAction } from '../../src/lib/rpc';
 import { router } from 'expo-router';
 
+import { useBlockedIds } from '../../src/lib/safety';
 import { tr } from '../../src/i18n/tr';
 import { buyerTotal, computeBuyerFee } from '../../src/lib/commission';
 function timeLeft(validUntil: string) {
@@ -26,6 +27,7 @@ function timeLeft(validUntil: string) {
 const EMPTY = { type: 'service' as FlashOfferType, title: '', description: '', original_price: '', flash_price: '', delivery_days: '3', niche: '', valid_hours: '24' };
 
 export default function FlashScreen() {
+  const blockedIds = useBlockedIds();
   const { user } = useAuth();
   const { theme } = useTheme();
   const [offers, setOffers] = useState<FlashOffer[]>([]);
@@ -93,7 +95,7 @@ export default function FlashScreen() {
     );
   };
 
-  const displayed = tab === 'mine' ? offers.filter(o => o.seller_id === user?.id) : offers.filter(o => o.seller_id !== user?.id);
+  const displayed = tab === 'mine' ? offers.filter(o => o.seller_id === user?.id) : offers.filter(o => o.seller_id !== user?.id && !blockedIds.has(o.seller_id));
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>

@@ -7,6 +7,7 @@ import { geocodeCity, spread } from '../data/frCities';
 import { SHOW_DEMO_DATA } from '../lib/demoData';
 import { SEED_INFLUENCERS, FAKE_BRANDS } from '../data/seedData';
 
+import { useBlockedIds } from '../lib/safety';
 import { tr } from '../i18n/tr';
 export interface MapProfile {
   id: string;
@@ -21,6 +22,7 @@ export interface MapProfile {
 }
 
 export function useMapProfiles(kind: 'influencer' | 'merchant') {
+  const blockedIds = useBlockedIds();
   const [profiles, setProfiles] = useState<MapProfile[]>([]);
   const [unlocated, setUnlocated] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -80,7 +82,7 @@ export function useMapProfiles(kind: 'influencer' | 'merchant') {
     return () => { cancelled = true; };
   }, [kind]);
 
-  return { profiles, unlocated, loading };
+  return { profiles: profiles.filter((p) => !blockedIds.has(p.id)), unlocated, loading };
 }
 
 export function formatFollowers(n: number): string {

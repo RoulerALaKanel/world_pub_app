@@ -12,7 +12,7 @@
     "web:local": "EXPO_PUBLIC_LOCAL_SUPABASE_URL=http://localhost:54321 expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/lib/__tests__/"
+    "test": "node --experimental-strip-types --test \"src/lib/__tests__/*.test.*\""
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",

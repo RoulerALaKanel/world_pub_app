@@ -12,7 +12,7 @@ npm run android    # Start on Android
 npm run ios        # Start on iOS
 npm run typecheck  # tsc --noEmit
 npm run lint       # expo lint (ESLint, eslint.config.js)
-npm test           # node --test src/lib/__tests__/ (native TS type stripping)
+npm test           # node --test src/lib/__tests__/*.test.* (native TS type stripping, Node 22.13+)
 
 npm run db:local   # Local Supabase mock on http://localhost:54321 (SQLite, local-db/)
 npm run web:local  # Expo web pointed at the local mock (EXPO_PUBLIC_LOCAL_SUPABASE_URL)
@@ -156,6 +156,8 @@ negotiation, reviews, boosts, withdrawals, invoices, protected profile columns
 `20261205120000_account_deletion` — account deletion by anonymisation (`delete_account`, called by the `delete-account` edge function)
 `20261206120000_media_and_ratings` — storage limits, `profiles.average_rating` / `review_count` computed from reviews.
 Picked media must go through `uploadMedia()` (`src/lib/media.ts`): never save a device path
+`20261207120000_reports_and_blocks` — `user_blocks`, `content_reports`, admin moderation RPCs. Lists of people
+must hide `useBlockedIds()` (`src/lib/safety.ts`); user photos go through `<Avatar>` (no stock photo fallback)
 
 All tables use RLS. Always `enable row level security` and add explicit policies for any new table — never use `USING (true)`.
 

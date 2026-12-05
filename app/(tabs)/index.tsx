@@ -27,6 +27,8 @@ import { SEED_INFLUENCERS, SEED_SERVICES } from '../../src/data/seedData';
 import { SHOW_DEMO_DATA, demo } from '../../src/lib/demoData';
 import { ModeSwitcher } from '../../components/ModeSwitcher';
 
+import { Avatar } from '../../src/components/Avatar';
+import { useBlockedIds } from '../../src/lib/safety';
 import { tr } from '../../src/i18n/tr';
 interface BrandWithAnnonces extends Profile { annonces: Annonce[] }
 
@@ -132,14 +134,6 @@ const SEED_BRAND_CATEGORIES: Record<string, any[]> = {
     { id: 'mc4', display_name: tr('Visual Agency'), avatar_url: 'https://images.pexels.com/photos/3184338/pexels-photo-3184338.jpeg?w=200', verified_badge: false, average_rating: 4.5, review_count: 16, bio: tr('Branding & identité visuelle'), category: 'instagram,facebook' },
   ],
 };
-
-const PEXELS_AVATARS = [
-  'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=200',
-  'https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?w=200',
-  'https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?w=200',
-  'https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?w=200',
-  'https://images.pexels.com/photos/1587009/pexels-photo-1587009.jpeg?w=200',
-];
 
 const SERVICE_THUMBNAILS: Record<ServiceType, string> = {
   story:   'https://images.pexels.com/photos/6804604/pexels-photo-6804604.jpeg?w=400',
@@ -258,6 +252,7 @@ function ProfileCard({ profile, colors, onPress }: {
   colors: any;
   onPress: () => void;
 }) {
+  const isBlocked = useBlockedIds().has(profile.id);
   const initials = (profile.display_name ?? 'WP').slice(0, 2).toUpperCase();
 
   const networks: string[] = profile.networks
@@ -272,6 +267,8 @@ function ProfileCard({ profile, colors, onPress }: {
   const reviewCount: number = profile.review_count ?? 0;
   const totalFollowers: number = profile.total_followers ?? profile.followers_count ?? 0;
   const formattedFollowers = formatFollowerCount(totalFollowers);
+
+  if (isBlocked) return null;
 
   return (
     <TouchableOpacity
@@ -360,6 +357,7 @@ function ProfileCard({ profile, colors, onPress }: {
 }
 
 export default function HomeScreen() {
+  const blockedIds = useBlockedIds();
   const { addItem, totalCount: count } = useCart();
   const { isInfluencerMode } = useAppMode();
   const { theme, isDark } = useTheme();
@@ -533,6 +531,7 @@ export default function HomeScreen() {
   };
 
   const filtered = influencers.filter(inf => {
+    if (blockedIds.has(inf.id)) return false;
     if (!searchQuery) return true;
     const q = searchQuery.toLowerCase();
     return inf.display_name?.toLowerCase().includes(q) || inf.niche?.toLowerCase().includes(q);
@@ -550,7 +549,6 @@ export default function HomeScreen() {
     const added = addedIds.has(svc.id);
     const thumb = SERVICE_THUMBNAILS[svc.type];
     const inf = svc.profile;
-    const avatarUrl = inf.avatar_url || PEXELS_AVATARS[index % PEXELS_AVATARS.length];
     const reviews: number = (inf as any).review_count ?? 0;
     const rating = reviews > 0 ? Number((inf as any).average_rating).toFixed(1) : tr('Nouveau');
     const isHot = svc.isTop && index % 3 === 0;
@@ -581,7 +579,7 @@ export default function HomeScreen() {
             activeOpacity={0.75}
             onPress={() => router.push({ pathname: '/screens/public-profile', params: { id: inf.id } } as any)}
           >
-            <Image source={{ uri: avatarUrl }} style={styles.sellerAvatar} />
+            <Avatar uri={inf.avatar_url} name={inf.display_name} style={styles.sellerAvatar} />
             <BrandName
               name={inf.display_name}
               role={inf.role}

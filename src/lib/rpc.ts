@@ -13,6 +13,7 @@ export type ServerAction =
   | 'propose_order_price' | 'respond_order_offer' | 'submit_review'
   | 'activate_boost' | 'activate_commission_pack' | 'cancel_commission_pack' | 'request_withdrawal'
   | 'generate_invoice'
+  | 'admin_list_reports' | 'resolve_report'
   | 'admin_list_withdrawals' | 'complete_withdrawal' | 'reject_withdrawal' | 'set_rib_verified';
 
 const GENERIC = tr('Une erreur est survenue. Réessayez.');

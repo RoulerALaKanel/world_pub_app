@@ -12,7 +12,7 @@ import { Radius, Space, FontSize } from '../../src/lib/theme';
 import { useTheme } from '../../src/theme/ThemeContext';
 import {
   ChevronLeft, Check, MapPin, Star, MessageCircle,
-  Heart, Share2, Grid3x3, X, Lock,
+  Heart, Share2, Grid3x3, X, Lock, MoreVertical,
 } from 'lucide-react-native';
 import { cachedQuery } from '../../src/lib/apiClient';
 import { computeTotalFollowers, formatFollowers } from '../../src/utils/platformConfig';
@@ -23,6 +23,8 @@ import { useTransactionsWith } from '../../src/hooks/useTransactionsWith';
 import { BrandName } from '../../src/components/BrandName';
 import { maskContactInfo } from '../../src/lib/masking';
 
+import { useBlockedIds } from '../../src/lib/safety';
+import { SafetyMenu } from '../../src/components/SafetyMenu';
 import { useAppWidth } from '../../src/lib/layout';
 import { tr, locale } from '../../src/i18n/tr';
 
@@ -104,6 +106,8 @@ export default function PublicProfileScreen() {
   const [bioExpanded, setBioExpanded] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [liked, setLiked] = useState(false);
+  const [safetyOpen, setSafetyOpen] = useState(false);
+  const isBlocked = useBlockedIds().has(id ?? '');
 
   useState(() => {
     if (!id) { setLoadingDb(false); return; }
@@ -228,7 +232,19 @@ export default function PublicProfileScreen() {
           <TouchableOpacity style={styles.headerBack} onPress={() => router.back()} activeOpacity={0.8}>
             <ChevronLeft size={22} color="#fff" strokeWidth={2.5} />
           </TouchableOpacity>
+          {!isOwnProfile && (
+            <TouchableOpacity style={[styles.headerBack, { left: 'auto', right: 16 }]} onPress={() => setSafetyOpen(true)}
+              activeOpacity={0.8} accessibilityLabel={tr('Signaler ou bloquer')}>
+              <MoreVertical size={22} color="#fff" strokeWidth={2.5} />
+            </TouchableOpacity>
+          )}
         </View>
+        {!isOwnProfile && <SafetyMenu targetId={user.id} visible={safetyOpen} onClose={() => setSafetyOpen(false)} />}
+        {isBlocked && (
+          <Text style={[styles.metaText, { color: theme.danger, textAlign: 'center', padding: Space.md }]}>
+            {tr('Vous avez bloqué cet utilisateur.')}
+          </Text>
+        )}
 
         {/* Avatar row */}
         <View style={styles.avatarRow}>

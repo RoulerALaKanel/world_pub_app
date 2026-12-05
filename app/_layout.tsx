@@ -61,6 +61,7 @@ function AppShell() {
             <Stack.Screen name="screens/terms" />
             <Stack.Screen name="screens/privacy" />
             <Stack.Screen name="screens/delete-account" />
+            <Stack.Screen name="screens/blocked-users" />
           </Stack>
         </View>
       </View>

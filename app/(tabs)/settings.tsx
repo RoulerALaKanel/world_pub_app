@@ -201,7 +201,8 @@ export default function SettingsScreen() {
         <SectionTitle>{t('platform')}</SectionTitle>
         <SettingsCard>
           <SettingsRow ionicon="notifications-outline" label={t('notifications')} onPress={goto('/screens/notifications')} />
-          <SettingsRow ionicon="globe-outline" label={t('language')} value={`${currentLang.flag} ${currentLang.label}`} onPress={() => setLangModalVisible(true)} last />
+          <SettingsRow ionicon="globe-outline" label={t('language')} value={`${currentLang.flag} ${currentLang.label}`} onPress={() => setLangModalVisible(true)} />
+          <SettingsRow ionicon="ban-outline" label={tr('Utilisateurs bloqués')} onPress={goto('/screens/blocked-users')} last />
         </SettingsCard>
 
         {/* ── Language modal ── */}
@@ -305,7 +306,8 @@ export default function SettingsScreen() {
           <>
             <SectionTitle>{tr('Administration')}</SectionTitle>
             <SettingsCard>
-              <SettingsRow ionicon="cash-outline" label={tr('Retraits à traiter')} onPress={goto('/admin-withdrawals')} last />
+              <SettingsRow ionicon="cash-outline" label={tr('Retraits à traiter')} onPress={goto('/admin-withdrawals')} />
+              <SettingsRow ionicon="flag-outline" label={tr('Signalements')} onPress={goto('/admin-reports')} last />
             </SettingsCard>
           </>
         )}

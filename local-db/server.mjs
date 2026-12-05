@@ -487,6 +487,24 @@ function handleRest(req, res, url, body) {
 
   if (req.method === 'POST') {
     const items = Array.isArray(body) ? body : [body];
+    // Mirrors of the triggers in 20261207120000_reports_and_blocks.sql
+    if (table === 'messages') {
+      const blocks = store.all('user_blocks');
+      for (const m of items) {
+        const c = store.get('conversations', m.conversation_id);
+        const pair = c ? [c.participant_a, c.participant_b] : [];
+        if (blocks.some((b) => pair.includes(b.blocker_id) && pair.includes(b.blocked_id))) {
+          return pgError(res, 400, 'P0001', 'blocked');
+        }
+      }
+    }
+    if (table === 'content_reports') {
+      for (const r of items) {
+        const m = r.target_type === 'message' ? store.get('messages', r.target_id) : null;
+        if (r.target_type === 'message' && m?.sender_id !== r.reported_user_id) return pgError(res, 400, 'P0001', 'message not found');
+        Object.assign(r, { status: 'open', snapshot: m?.content ?? null, resolution_note: null, resolved_by: null, resolved_at: null });
+      }
+    }
     const upsert = prefer.includes('resolution=merge-duplicates') || prefer.includes('resolution=ignore-duplicates');
     const ignore = prefer.includes('resolution=ignore-duplicates');
     const conflictCols = (url.searchParams.get('on_conflict') || 'id').split(',');

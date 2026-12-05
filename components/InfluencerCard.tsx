@@ -8,6 +8,7 @@ import { useTheme } from '../src/theme/ThemeContext';
 import { Radius } from '../src/lib/theme';
 import { PLATFORM_CONFIG, formatFollowers, computeTotalFollowers, Platform } from '../src/utils/platformConfig';
 
+import { Avatar } from '../src/components/Avatar';
 import { tr } from '../src/i18n/tr';
 export interface SocialAccount {
   platform: Platform;
@@ -35,32 +36,11 @@ const PLATFORM_ICONS: Record<string, string> = {
   instagram: '📸', tiktok: '🎵', youtube: '▶', twitch: '🎮', snapchat: '👻', kick: '🟢',
 };
 
-const COVER_IMAGES = [
-  'https://images.pexels.com/photos/3379934/pexels-photo-3379934.jpeg?w=400',
-  'https://images.pexels.com/photos/3178818/pexels-photo-3178818.jpeg?w=400',
-  'https://images.pexels.com/photos/7262387/pexels-photo-7262387.jpeg?w=400',
-  'https://images.pexels.com/photos/6804604/pexels-photo-6804604.jpeg?w=400',
-  'https://images.pexels.com/photos/4350116/pexels-photo-4350116.jpeg?w=400',
-  'https://images.pexels.com/photos/3756766/pexels-photo-3756766.jpeg?w=400',
-];
-
-const AVATAR_IMAGES = [
-  'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=200',
-  'https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?w=200',
-  'https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?w=200',
-  'https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?w=200',
-  'https://images.pexels.com/photos/1587009/pexels-photo-1587009.jpeg?w=200',
-];
-
 function fmtNum(n: number) {
   if (!n) return '0';
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
   return String(n);
-}
-
-function deterministicIdx(id: string, len: number) {
-  return (id.charCodeAt(0) + id.charCodeAt(id.length - 1)) % len;
 }
 
 interface Props {
@@ -80,8 +60,6 @@ function InfluencerCardComponent({ item, index = 0, maxNetworks = 3 }: Props) {
     Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 20, bounciness: 4 }).start();
   };
 
-  const coverUri = item.cover_url || COVER_IMAGES[deterministicIdx(item.id, COVER_IMAGES.length)];
-  const avatarUri = item.avatar_url || AVATAR_IMAGES[deterministicIdx(item.id, AVATAR_IMAGES.length)];
   const rating = item.review_count ? `${Number(item.average_rating).toFixed(1)}★` : '–';
   const serviceCount = item.service_count ?? 0;
 
@@ -104,7 +82,9 @@ function InfluencerCardComponent({ item, index = 0, maxNetworks = 3 }: Props) {
       >
         {/* Cover image */}
         <View style={[styles.coverWrap, { backgroundColor: theme.imagePlaceholder }]}>
-          <Image source={{ uri: coverUri }} style={styles.cover} resizeMode="cover" />
+          {item.cover_url
+            ? <Image source={{ uri: item.cover_url }} style={styles.cover} resizeMode="cover" />
+            : null}
           <View style={[styles.coverGradient, { backgroundColor: theme.surface }]} />
 
           {item.is_identity_verified && item.verified_platform && (
@@ -114,7 +94,7 @@ function InfluencerCardComponent({ item, index = 0, maxNetworks = 3 }: Props) {
           )}
 
           <View style={styles.avatarWrap}>
-            <Image source={{ uri: avatarUri }} style={[styles.avatar, { borderColor: theme.surface }]} resizeMode="cover" />
+            <Avatar uri={item.avatar_url} name={item.display_name} style={[styles.avatar, { borderColor: theme.surface }]} />
             {item.is_identity_verified && (
               <View style={[styles.verifiedDot, { backgroundColor: theme.accent, borderColor: theme.surface }]}>
                 <Check size={9} color="#fff" strokeWidth={3} />

@@ -8,6 +8,7 @@ import { supabase } from '../../src/lib/supabase';
 import { logger } from '../../src/lib/logger';
 import type { Theme } from '../../src/theme/tokens';
 
+import { useBlockedIds } from '../../src/lib/safety';
 import { tr } from '../../src/i18n/tr';
 interface RankedUser {
   id: string;
@@ -97,6 +98,7 @@ function RankingColumn({
 }
 
 export default function RankingScreen() {
+  const blockedIds = useBlockedIds();
   const { theme } = useTheme();
   const [influencers, setInfluencers] = useState<RankedUser[]>([]);
   const [merchants, setMerchants] = useState<RankedUser[]>([]);
@@ -164,9 +166,9 @@ export default function RankingScreen() {
       </View>
 
       <View style={styles.columnsContainer}>
-        <RankingColumn title={tr('Influenceurs')} users={influencers} loading={loading} theme={theme} />
+        <RankingColumn title={tr('Influenceurs')} users={influencers.filter((u) => !blockedIds.has(u.id))} loading={loading} theme={theme} />
         <View style={[styles.separator, { backgroundColor: theme.border }]} />
-        <RankingColumn title={tr('Marques')} users={merchants} loading={loading} theme={theme} />
+        <RankingColumn title={tr('Marques')} users={merchants.filter((u) => !blockedIds.has(u.id))} loading={loading} theme={theme} />
       </View>
     </View>
   );

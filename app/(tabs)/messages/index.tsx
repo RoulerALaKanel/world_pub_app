@@ -14,6 +14,7 @@ import { useTheme } from '../../../src/theme/ThemeContext';
 import { MessageCircle, ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
+import { useBlockedIds } from '../../../src/lib/safety';
 import { tr, locale } from '../../../src/i18n/tr';
 interface ConvWithProfile extends Conversation { partner?: Profile }
 
@@ -28,6 +29,7 @@ function isOnline(lastSeen?: string | null): boolean {
 }
 
 export default function MessagesListScreen() {
+  const blockedIds = useBlockedIds();
   const { user } = useAuth();
   const { theme, isDark } = useTheme();
   const { t } = useTranslation();
@@ -98,6 +100,8 @@ export default function MessagesListScreen() {
 
   const initials = (name?: string) => (name || '?')[0].toUpperCase();
 
+  const visible = convs.filter((c) => !blockedIds.has(c.participant_a) && !blockedIds.has(c.participant_b));
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]} edges={['top']}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -114,7 +118,7 @@ export default function MessagesListScreen() {
       )}
       {loading ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={theme.accent} />
-      ) : convs.length === 0 ? (
+      ) : visible.length === 0 ? (
         <View style={styles.empty}>
           <View style={[styles.emptyIconBox, { backgroundColor: theme.accent + '20' }]}>
             <MessageCircle size={32} color={theme.accent} strokeWidth={1.5} />
@@ -124,7 +128,7 @@ export default function MessagesListScreen() {
         </View>
       ) : (
         <FlatList
-          data={convs}
+          data={visible}
           keyExtractor={(c) => c.id}
           contentContainerStyle={{ padding: 16, gap: 10 }}
           renderItem={({ item: conv }) => {

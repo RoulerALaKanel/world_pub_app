@@ -427,6 +427,27 @@ export function createRpcs({ store, insertRow, now, nextCounter }) {
       return { success: true };
     },
 
+    // ── Reports (20261207120000_reports_and_blocks.sql) ──
+    admin_list_reports({ p_status = 'open' }, uid) {
+      if (!isAdmin(uid)) return fail('Accès réservé aux administrateurs');
+      const name = (id) => store.get('profiles', id)?.display_name;
+      const reports = store.all('content_reports')
+        .filter((r) => p_status === 'all' || r.status === p_status)
+        .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+        .slice(0, 200)
+        .map((r) => ({ ...r, reporter_name: name(r.reporter_id), reported_name: name(r.reported_user_id) }));
+      return { success: true, reports };
+    },
+
+    resolve_report({ p_report_id, p_status, p_note = '' }, uid) {
+      if (!isAdmin(uid)) return fail('Accès réservé aux administrateurs');
+      if (!['resolved', 'dismissed'].includes(p_status)) return fail('Statut invalide');
+      const r = store.get('content_reports', p_report_id);
+      if (!r || r.status !== 'open') return fail('Signalement introuvable ou déjà traité');
+      store.put('content_reports', { ...r, status: p_status, resolution_note: String(p_note).slice(0, 1000), resolved_by: uid, resolved_at: now() });
+      return { success: true };
+    },
+
     // Mirror of 20261205120000_account_deletion.sql (server only)
     delete_account({ p_user_id, p_forfeit_balance }) {
       const p = store.get('profiles', p_user_id);
@@ -467,6 +488,7 @@ export function createRpcs({ store, insertRow, now, nextCounter }) {
       ['user_personal_data', 'identity_verifications', 'ai_sessions', 'notifications', 'app_logs', 'flash_offer_saves']
         .forEach((t) => purge(t, 'user_id'));
       purge('cart_items', 'buyer_id', 'seller_id');
+      purge('user_blocks', 'blocker_id', 'blocked_id');
       purge('influencer_services', 'influencer_id');
       purge('service_packs', 'influencer_id');
       purge('flash_offers', 'seller_id');
