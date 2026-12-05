@@ -97,6 +97,8 @@ RPCs in `20261126130000_admin_withdrawals.sql`).
 
 ### Web specifics
 
+- The web app is a centered column (`APP_MAX_WIDTH`, `src/lib/layout.ts`). Size things with `useAppWidth()`,
+  never `Dimensions.get('window')`.
 - `src/lib/webAlert.ts` (first import of `app/_layout.tsx`) maps `Alert.alert` to browser dialogs —
   react-native-web's Alert is a no-op, so without it every confirmation silently does nothing.
 - `@stripe/stripe-react-native` is replaced on web by `src/utils/stripeWebShim.tsx` (metro.config.js);

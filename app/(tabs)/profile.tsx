@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, Image,
-  Alert, Modal, Dimensions, TextInput, Platform, ActivityIndicator,
+  Alert, Modal, TextInput, Platform, ActivityIndicator,
 } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,7 +22,6 @@ import {
 import { computeTotalFollowers, formatFollowers } from '../../src/utils/platformConfig';
 
 import { tr, locale } from '../../src/i18n/tr';
-const { width: SCREEN_W } = Dimensions.get('window');
 
 interface Highlight { id: string; uri: string; type: 'image' | 'video'; label: string }
 
@@ -1005,7 +1004,7 @@ const styles = StyleSheet.create({
 
   lightboxBg: { flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
   lightboxClose: { position: 'absolute', top: 50, right: 20, zIndex: 10, padding: 8 },
-  lightboxImg: { width: SCREEN_W, height: SCREEN_W },
+  lightboxImg: { width: '100%', aspectRatio: 1 },
   lightboxDots: { position: 'absolute', bottom: 40, flexDirection: 'row', gap: 6 },
   lightboxDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.4)' },
   lightboxDotActive: { backgroundColor: '#fff', width: 18 },

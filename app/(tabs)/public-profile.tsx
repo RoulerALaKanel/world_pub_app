@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, Image,
-  ActivityIndicator, Modal, Dimensions, FlatList, Alert,
+  ActivityIndicator, Modal, FlatList, Alert,
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,9 +23,8 @@ import { useTransactionsWith } from '../../src/hooks/useTransactionsWith';
 import { BrandName } from '../../src/components/BrandName';
 import { maskContactInfo } from '../../src/lib/masking';
 
+import { useAppWidth } from '../../src/lib/layout';
 import { tr, locale } from '../../src/i18n/tr';
-const { width: W } = Dimensions.get('window');
-const GRID_CELL = (W - 4) / 3;
 
 const PLATFORM_ICONS: Record<string, string> = {
   instagram: '📸', tiktok: '🎵', youtube: '▶', twitch: '🎮', snapchat: '👻', kick: '🟢',
@@ -90,6 +89,7 @@ function dbProfileToDisplay(row: any): DisplayUser | null {
 }
 
 export default function PublicProfileScreen() {
+  const gridCell = (useAppWidth() - 4) / 3;
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user: currentUser, profile: currentProfile } = useAuth();
   const { theme, isDark } = useTheme();
@@ -407,13 +407,12 @@ export default function PublicProfileScreen() {
           services.length > 0 ? (
             <View style={styles.gridWrap}>
               {services.map(svc => (
-                <TouchableOpacity key={svc.id} style={styles.gridCell} activeOpacity={0.85}>
+                <TouchableOpacity key={svc.id} style={[styles.gridCell, { width: gridCell, height: gridCell }]} activeOpacity={0.85}>
                   <View style={[styles.gridImg, { backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', padding: 6 }]}>
                     <Text style={{ fontSize: 11, color: theme.textSecondary, textAlign: 'center' }} numberOfLines={3}>{svc.title}</Text>
                   </View>
                   <View style={styles.gridOverlay}>
-                    <Text style={[styles.gridPrice, { color: theme.gold }]}>{(svc.price / 100).toFixed(0)}€</Text>
-                    <Text style={styles.gridTitle} numberOfLines={2}>{svc.title}</Text>
+                    <Text style={styles.gridPrice}>{(svc.price / 100).toFixed(0)}€</Text>
                   </View>
                 </TouchableOpacity>
               ))}
@@ -640,14 +639,13 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 13, fontWeight: '500' },
 
   gridWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 1.5 },
-  gridCell: { width: GRID_CELL, height: GRID_CELL, position: 'relative' },
+  gridCell: { position: 'relative' },
   gridImg: { width: '100%', height: '100%' },
   gridOverlay: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     backgroundColor: 'rgba(0,0,0,0.55)', padding: 6,
   },
-  gridPrice: { fontSize: 11, fontWeight: '700' },
-  gridTitle: { fontSize: 11, color: '#fff', marginTop: 1 },
+  gridPrice: { fontSize: 13, fontWeight: '700', color: '#fff', textAlign: 'center' },
 
   emptyTab: { alignItems: 'center', justifyContent: 'center', paddingVertical: 48, gap: 10 },
   emptyTabText: { fontSize: 14 },

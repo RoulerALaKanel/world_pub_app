@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -7,7 +7,6 @@ import { Radius } from '../../src/lib/theme';
 import { Globe, Zap, TrendingUp, Users } from 'lucide-react-native';
 
 import { tr } from '../../src/i18n/tr';
-const { width } = Dimensions.get('window');
 
 export default function LandingScreen() {
   const { theme, isDark } = useTheme();
@@ -19,6 +18,7 @@ export default function LandingScreen() {
       <View style={[styles.orb1, { backgroundColor: theme.accent }]} />
       <View style={[styles.orb2, { backgroundColor: theme.accentEnd }]} />
 
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <View style={styles.hero}>
         <View style={[styles.logoRing, { borderColor: theme.accent + '60', backgroundColor: theme.accent + '28', shadowColor: theme.accent }]}>
           <Globe size={34} color="#fff" strokeWidth={1.8} />
@@ -57,16 +57,18 @@ export default function LandingScreen() {
           <Text style={[styles.btnSecondaryText, { color: theme.textSecondary }]}>{tr('J\'ai déjà un compte')}</Text>
         </TouchableOpacity>
       </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, overflow: 'hidden' },
+  scroll: { flexGrow: 1 },
   orb1: { position: 'absolute', top: -80, left: -80, width: 280, height: 280, borderRadius: 140, opacity: 0.15 },
   orb2: { position: 'absolute', top: 140, right: -100, width: 200, height: 200, borderRadius: 100, opacity: 0.10 },
 
-  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, gap: 16 },
+  hero: { flexGrow: 1, paddingVertical: 24, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, gap: 16 },
   logoRing: {
     width: 82, height: 82, borderRadius: 26,
     borderWidth: 1,
@@ -75,7 +77,7 @@ const styles = StyleSheet.create({
   },
   brand: { fontSize: 42, fontWeight: '800', letterSpacing: -1.5 },
   tagline: { fontSize: 17, textAlign: 'center', lineHeight: 26 },
-  pillRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
+  pillRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 4 },
   pill: { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 },
   pillText: { fontSize: 12, fontWeight: '600' },
 
