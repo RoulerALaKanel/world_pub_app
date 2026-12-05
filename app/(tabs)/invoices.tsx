@@ -61,7 +61,8 @@ export default function InvoicesScreen() {
 
   const downloadPdf = async (inv: Invoice) => {
     try {
-      await printInvoice(inv, people[inv.merchant_id] ?? {}, people[inv.influencer_id] ?? {});
+      await printInvoice(inv, inv.merchant_snapshot ?? people[inv.merchant_id] ?? {},
+        inv.influencer_snapshot ?? people[inv.influencer_id] ?? {});
     } catch (err) {
       logger.captureError('invoice_pdf', err);
       Alert.alert(tr('Erreur'), tr('Impossible d\'ouvrir la facture.'));

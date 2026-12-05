@@ -235,16 +235,6 @@ async function loadPage(page: number, niche: string): Promise<InfluencerCard[]> 
   }, { cacheKey: `home:page:${page}:niche:${niche}`, cacheTTL: CacheTTL.LONG });
 }
 
-function fakeRating(id: string) {
-  const n = id.charCodeAt(0) + id.charCodeAt(id.length - 1);
-  return (3.5 + (n % 15) / 10).toFixed(1);
-}
-
-function fakeReviews(id: string) {
-  const n = id.charCodeAt(1) ?? 50;
-  return ((n % 200) + 10).toString();
-}
-
 const NETWORK_COLORS: Record<string, string> = {
   instagram: '#E1306C',
   tiktok:    '#010101',
@@ -462,7 +452,7 @@ export default function HomeScreen() {
           const { data } = await supabase
             .from('profiles')
             .select('id, display_name, avatar_url, verified_badge, average_rating, review_count, total_followers, category, bio')
-            .eq('is_suspended', false)
+            .eq('onboarding_completed', true)
             .ilike('category', `%${cat.key}%`)
             .order('average_rating', { ascending: false })
             .limit(8);
@@ -561,8 +551,8 @@ export default function HomeScreen() {
     const thumb = SERVICE_THUMBNAILS[svc.type];
     const inf = svc.profile;
     const avatarUrl = inf.avatar_url || PEXELS_AVATARS[index % PEXELS_AVATARS.length];
-    const rating = fakeRating(svc.id);
-    const reviews = fakeReviews(svc.id);
+    const reviews: number = (inf as any).review_count ?? 0;
+    const rating = reviews > 0 ? Number((inf as any).average_rating).toFixed(1) : tr('Nouveau');
     const isHot = svc.isTop && index % 3 === 0;
     const isStar = svc.isTop && index % 3 === 1;
 
@@ -605,7 +595,7 @@ export default function HomeScreen() {
           <View style={styles.starsRow}>
             <Star size={11} color={theme.accentEnd} fill={theme.accentEnd} strokeWidth={0} />
             <Text style={[styles.ratingText, { color: theme.accentEnd }]}>{rating}</Text>
-            <Text style={[styles.reviewsText, { color: theme.textMuted }]}>({reviews})</Text>
+            {reviews > 0 && <Text style={[styles.reviewsText, { color: theme.textMuted }]}>({reviews})</Text>}
           </View>
           <View style={styles.priceAddRow}>
             <Text style={[styles.priceText, { color: theme.textPrimary }]}>{tr('À partir de ')}{(svc.price / 100).toFixed(0)}€</Text>

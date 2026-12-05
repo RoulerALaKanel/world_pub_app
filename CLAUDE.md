@@ -151,6 +151,9 @@ negotiation, reviews, boosts, withdrawals, invoices, protected profile columns
 `20261126130000_admin_withdrawals` — profiles.is_admin, admin RPCs to pay / reject withdrawals and verify IBANs
 `20261127120000_commission_pack_subscriptions` — packs become monthly subscriptions
 `20261127130000_fees_10_percent_each_side` — 10% seller commission + 10% buyer fee, half the buyer fee kept on cancellation
+`20261205120000_account_deletion` — account deletion by anonymisation (`delete_account`, called by the `delete-account` edge function)
+`20261206120000_media_and_ratings` — storage limits, `profiles.average_rating` / `review_count` computed from reviews.
+Picked media must go through `uploadMedia()` (`src/lib/media.ts`): never save a device path
 
 All tables use RLS. Always `enable row level security` and add explicit policies for any new table — never use `USING (true)`.
 
@@ -167,6 +170,9 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY
 
 These are read in `src/lib/supabase.ts` (`EXPO_PUBLIC_LOCAL_SUPABASE_URL` overrides them for the local mock).
 For edge functions, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` are auto-populated; secrets to set:
+Native builds also need `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` and `GOOGLE_MAPS_ANDROID_API_KEY`
+(read by `app.config.js`) in the EAS environments. The deep link scheme is `worldpub`.
+
 `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_ORIGINS`, `ANTHROPIC_API_KEY`, and per social network
 `*_CLIENT_ID` / `*_CLIENT_SECRET` (see `supabase/functions/verify-social/index.ts`). Never put a secret in an
 `EXPO_PUBLIC_*` variable: those are shipped to the browser.

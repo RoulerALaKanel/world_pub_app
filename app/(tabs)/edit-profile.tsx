@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../../src/context/AuthContext';
 import { supabase } from '../../src/lib/supabase';
+import { uploadMedia } from '../../src/lib/media';
 import { Radius, Space, FontSize } from '../../src/lib/theme';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { NICHES_INFLUENCER, NICHES_MERCHANT } from '../../src/lib/database.types';
@@ -58,11 +59,6 @@ export default function EditProfileScreen() {
   const [saving, setSaving] = useState(false);
 
   const pickImage = useCallback(async (type: 'avatar' | 'cover') => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert(tr('Permission requise'), tr('Autorise l\'accès à ta galerie dans les réglages.'));
-      return;
-    }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: 'images' as any,
       allowsEditing: true,
@@ -121,8 +117,8 @@ export default function EditProfileScreen() {
         show_prices: showPrices,
       };
 
-      if (avatarUri && avatarUri !== p?.avatar_url) updates.avatar_url = avatarUri;
-      if (coverUri && coverUri !== p?.cover_url) updates.cover_url = coverUri;
+      if (avatarUri && avatarUri !== p?.avatar_url) updates.avatar_url = await uploadMedia(user.id, avatarUri, 'avatar');
+      if (coverUri && coverUri !== p?.cover_url) updates.cover_url = await uploadMedia(user.id, coverUri, 'cover');
 
       if (isInfluencer) {
         updates.price_min = priceMin ? parseInt(priceMin, 10) : null;

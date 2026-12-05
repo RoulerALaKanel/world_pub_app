@@ -270,6 +270,9 @@ export interface Invoice {
   buyer_fee_amount: number;
   total: number;
   status: InvoiceStatus;
+  /** Parties as they were, frozen when one of them deletes the account */
+  merchant_snapshot?: { display_name: string; location: string | null } | null;
+  influencer_snapshot?: { display_name: string; location: string | null } | null;
   items: { title: string; price: number; qty: number }[];
   pdf_url: string | null;
   issued_at: string;

@@ -26,6 +26,8 @@ export interface InfluencerCardData {
   is_identity_verified?: boolean;
   verified_platform?: string;
   service_count?: number;
+  average_rating?: number;
+  review_count?: number;
   social_accounts?: SocialAccount[];
 }
 
@@ -57,11 +59,6 @@ function fmtNum(n: number) {
   return String(n);
 }
 
-function fakeRating(id: string) {
-  const n = id.charCodeAt(0) + id.charCodeAt(id.length - 1);
-  return (3.5 + (n % 15) / 10).toFixed(1);
-}
-
 function deterministicIdx(id: string, len: number) {
   return (id.charCodeAt(0) + id.charCodeAt(id.length - 1)) % len;
 }
@@ -85,7 +82,7 @@ function InfluencerCardComponent({ item, index = 0, maxNetworks = 3 }: Props) {
 
   const coverUri = item.cover_url || COVER_IMAGES[deterministicIdx(item.id, COVER_IMAGES.length)];
   const avatarUri = item.avatar_url || AVATAR_IMAGES[deterministicIdx(item.id, AVATAR_IMAGES.length)];
-  const rating = fakeRating(item.id);
+  const rating = item.review_count ? `${Number(item.average_rating).toFixed(1)}★` : '–';
   const serviceCount = item.service_count ?? 0;
 
   const hasSocialAccounts = item.social_accounts && item.social_accounts.length > 0;
@@ -172,7 +169,7 @@ function InfluencerCardComponent({ item, index = 0, maxNetworks = 3 }: Props) {
               </View>
               <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
               <View style={styles.statCol}>
-                <Text style={[styles.statVal, { color: theme.textPrimary }]}>{rating}★</Text>
+                <Text style={[styles.statVal, { color: theme.textPrimary }]}>{rating}</Text>
                 <Text style={[styles.statLbl, { color: theme.textSecondary }]}>{tr('note')}</Text>
               </View>
               <View style={[styles.statDivider, { backgroundColor: theme.border }]} />

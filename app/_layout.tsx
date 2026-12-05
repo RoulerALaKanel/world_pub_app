@@ -56,6 +56,7 @@ function AppShell() {
         <Stack.Screen name="screens/referral" />
         <Stack.Screen name="screens/terms" />
         <Stack.Screen name="screens/privacy" />
+        <Stack.Screen name="screens/delete-account" />
       </Stack>
     </>
   );
@@ -74,7 +75,7 @@ export default function RootLayout() {
                   <StripeProvider
                     publishableKey={STRIPE_PUBLISHABLE_KEY}
                     merchantIdentifier="merchant.app.worldpub"
-                    urlScheme="collabify"
+                    urlScheme="worldpub"
                   >
                     <AppShell />
                   </StripeProvider>

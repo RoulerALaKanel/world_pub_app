@@ -17,10 +17,14 @@
       "bundleIdentifier": "app.worldpub.mobile",
       "buildNumber": "1",
       "infoPlist": {
-        "NSCameraUsageDescription": "World Pub utilise la caméra pour ajouter des photos à vos annonces.",
+        "NSCameraUsageDescription": "World Pub utilise la caméra pour prendre des photos.",
         "NSPhotoLibraryUsageDescription": "World Pub accède à votre galerie pour ajouter des photos à vos annonces.",
+        "NSPhotoLibraryAddUsageDescription": "World Pub enregistre dans votre galerie les images que vous choisissez de sauvegarder.",
+        "NSMicrophoneUsageDescription": "World Pub utilise le micro pour enregistrer le son de vos vidéos.",
+        "NSFaceIDUsageDescription": "World Pub utilise Face ID pour protéger l'accès à vos données.",
         "NSLocationWhenInUseUsageDescription": "World Pub utilise votre position pour afficher les utilisateurs proches sur la carte.",
         "NSLocationAlwaysUsageDescription": "World Pub utilise votre position pour afficher les utilisateurs proches sur la carte.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "World Pub utilise votre position pour afficher les utilisateurs proches sur la carte.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -32,14 +36,17 @@
       "package": "app.worldpub.mobile",
       "versionCode": 1,
       "permissions": [
-        "android.permission.CAMERA",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.INTERNET",
-        "android.permission.VIBRATE",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.VIBRATE"
+      ],
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
     },
     "web": {
@@ -53,14 +60,17 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "World Pub utilise votre position pour afficher les utilisateurs proches sur la carte."
+          "locationWhenInUsePermission": "World Pub utilise votre position pour afficher les utilisateurs proches sur la carte.",
+          "locationAlwaysPermission": "World Pub utilise votre position pour afficher les utilisateurs proches sur la carte.",
+          "locationAlwaysAndWhenInUsePermission": "World Pub utilise votre position pour afficher les utilisateurs proches sur la carte."
         }
       ],
       [
         "expo-image-picker",
         {
           "photosPermission": "World Pub accède à votre galerie pour ajouter des photos à vos annonces.",
-          "cameraPermission": "World Pub utilise la caméra pour prendre des photos."
+          "cameraPermission": "World Pub utilise la caméra pour prendre des photos.",
+          "microphonePermission": "World Pub utilise le micro pour enregistrer le son de vos vidéos."
         }
       ],
       [
@@ -81,7 +91,12 @@
       ],
       "expo-web-browser",
       "expo-video",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "World Pub utilise Face ID pour protéger l'accès à vos données."
+        }
+      ],
       "expo-localization",
       [
         "@stripe/stripe-react-native",

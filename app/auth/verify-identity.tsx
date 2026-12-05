@@ -142,7 +142,7 @@ export default function VerifyIdentityScreen() {
       setErrorMsg(tr('La vérification par ce réseau n’est pas encore disponible. Choisis-en un autre ou réessaie plus tard.'));
       return;
     }
-    const redirectUri = makeRedirectUri({ scheme: 'collabify', path: 'auth/verify-identity' });
+    const redirectUri = makeRedirectUri({ scheme: 'worldpub', path: 'auth/verify-identity' });
     const stateParam = await Crypto.digestStringAsync(
       Crypto.CryptoDigestAlgorithm.SHA256,
       `${Date.now()}-${Math.random()}`,

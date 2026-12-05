@@ -48,8 +48,6 @@ interface DisplayUser {
   services_count: number;
   followers: string;
   followers_raw: number;
-  response_time: string;
-  completion_rate: number;
   joined_at: string;
   tags: string[];
 }
@@ -75,8 +73,8 @@ function dbProfileToDisplay(row: any): DisplayUser | null {
     location: row.location_display || row.location || '',
     is_verified: !!row.is_identity_verified,
     verified_platform: row.verified_platform || 'instagram',
-    rating: 4.8,
-    reviews_count: 0,
+    rating: Number(row.average_rating ?? 0),
+    reviews_count: row.review_count ?? 0,
     services_count: 0,
     followers: (() => {
       const total = computeTotalFollowers((row.social_accounts as any[]) ?? []);
@@ -86,8 +84,6 @@ function dbProfileToDisplay(row: any): DisplayUser | null {
       const total = computeTotalFollowers((row.social_accounts as any[]) ?? []);
       return total > 0 ? total : (row.total_followers || 0);
     })(),
-    response_time: tr('< 2h'),
-    completion_rate: 95,
     joined_at: row.created_at || '',
     tags: [],
   };
@@ -134,8 +130,8 @@ export default function PublicProfileScreen() {
             .then(({ data }) => data || []),
           supabase
             .from('reviews')
-            .select('*')
-            .eq('reviewed_user_id', id)
+            .select('*, reviewer:profiles!reviews_reviewer_id_fkey(display_name)')
+            .eq('reviewed_id', id)
             .order('created_at', { ascending: false })
             .limit(10)
             .then(({ data }) => data || []),
@@ -213,7 +209,7 @@ export default function PublicProfileScreen() {
 
   const stats = [
     { label: tr('Abonnés'), value: user.followers || '0' },
-    { label: tr('Note'), value: reviews.length > 0 ? `${(reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)}★` : `${user.rating}★` },
+    { label: tr('Note'), value: user.reviews_count > 0 ? `${user.rating.toFixed(1)}★` : '–' },
     { label: tr('Services'), value: String(services.length) },
   ];
 
@@ -315,17 +311,7 @@ export default function PublicProfileScreen() {
           {/* Stats bar */}
           <View style={[styles.statsBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={styles.statsBarItem}>
-              <Text style={[styles.statsBarVal, { color: theme.textPrimary }]}>{user.response_time}</Text>
-              <Text style={[styles.statsBarLbl, { color: theme.textSecondary }]}>{tr('Réponse')}</Text>
-            </View>
-            <View style={[styles.statsBarDivider, { backgroundColor: theme.border }]} />
-            <View style={styles.statsBarItem}>
-              <Text style={[styles.statsBarVal, { color: theme.textPrimary }]}>{user.completion_rate}%</Text>
-              <Text style={[styles.statsBarLbl, { color: theme.textSecondary }]}>{tr('Complétion')}</Text>
-            </View>
-            <View style={[styles.statsBarDivider, { backgroundColor: theme.border }]} />
-            <View style={styles.statsBarItem}>
-              <Text style={[styles.statsBarVal, { color: theme.textPrimary }]}>{reviews.length}</Text>
+              <Text style={[styles.statsBarVal, { color: theme.textPrimary }]}>{user.reviews_count}</Text>
               <Text style={[styles.statsBarLbl, { color: theme.textSecondary }]}>{tr('Avis')}</Text>
             </View>
           </View>
@@ -449,11 +435,11 @@ export default function PublicProfileScreen() {
                   <View style={styles.reviewHeader}>
                     <View style={[styles.reviewAvatar, { backgroundColor: theme.accentLight, alignItems: 'center', justifyContent: 'center' }]}>
                       <Text style={{ fontSize: 14, color: theme.accent, fontWeight: '700' }}>
-                        {(rv.reviewer_name || '?')[0].toUpperCase()}
+                        {(rv.reviewer?.display_name || '?')[0].toUpperCase()}
                       </Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.reviewAuthor, { color: theme.textPrimary }]}>{rv.reviewer_name || tr('Utilisateur')}</Text>
+                      <Text style={[styles.reviewAuthor, { color: theme.textPrimary }]}>{rv.reviewer?.display_name || tr('Utilisateur')}</Text>
                       <View style={{ flexDirection: 'row', gap: 2 }}>
                         {[1, 2, 3, 4, 5].map(i => (
                           <Star
@@ -488,9 +474,7 @@ export default function PublicProfileScreen() {
         {activeTab === 2 && (
           <View style={[styles.infoTab, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <InfoRow icon="📍" label={tr('Localisation')} value={user.location || tr('Non renseigné')} theme={theme} />
-            <InfoRow icon="⭐" label={tr('Note moyenne')} value={`${user.rating} / 5`} theme={theme} />
-            <InfoRow icon="⏱" label={tr('Temps de réponse')} value={user.response_time} theme={theme} />
-            <InfoRow icon="✅" label={tr('Taux de complétion')} value={`${user.completion_rate}%`} theme={theme} />
+            <InfoRow icon="⭐" label={tr('Note moyenne')} value={user.reviews_count > 0 ? `${user.rating.toFixed(1)} / 5` : tr('Aucun avis')} theme={theme} />
             <InfoRow icon="📅" label={tr('Membre depuis')} value={
               user.joined_at ? new Date(user.joined_at).toLocaleDateString(locale(), { month: 'long', year: 'numeric' }) : '—'
             } theme={theme} />

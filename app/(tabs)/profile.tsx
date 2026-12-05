@@ -13,6 +13,8 @@ import { getRarity, RARITY_CONFIG } from '../../src/lib/database.types';
 import { Radius } from '../../src/lib/theme';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { logger } from '../../src/lib/logger';
+import { uploadMedia } from '../../src/lib/media';
+import { VideoLightbox } from '../../src/components/VideoLightbox';
 import {
   Check, Plus, X, Play, MapPin, Link2, CreditCard as Edit2,
   Share2, Star, Grid3x3, Tag, Trash2, Eye, EyeOff, Camera,
@@ -122,11 +124,6 @@ export default function ProfileScreen() {
   const rc = RARITY_CONFIG[rarity];
 
   const pickImage = useCallback(async (type: 'avatar' | 'cover') => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert(tr('Permission requise'), tr('Autorise l\'accès à ta galerie dans les réglages.'));
-      return;
-    }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: 'images' as any,
       allowsEditing: true,
@@ -134,43 +131,65 @@ export default function ProfileScreen() {
       quality: 0.85,
     });
     if (!result.canceled && user) {
-      const uri = result.assets[0].uri;
+      const asset = result.assets[0];
       setSaving(true);
-      const field = type === 'avatar' ? 'avatar_url' : 'cover_url';
-      await supabase.from('profiles').update({ [field]: uri }).eq('id', user.id);
-      await refreshProfile();
-      setSaving(false);
+      try {
+        const url = await uploadMedia(user.id, asset.uri, type, asset.mimeType);
+        const field = type === 'avatar' ? 'avatar_url' : 'cover_url';
+        const { error } = await supabase.from('profiles').update({ [field]: url }).eq('id', user.id);
+        if (error) throw new Error(tr('Impossible de sauvegarder les modifications.'));
+        await refreshProfile();
+      } catch (err) {
+        logger.captureError('profile_upload_image', err);
+        Alert.alert(tr('Erreur'), err instanceof Error ? err.message : tr('Envoi du fichier impossible. Réessayez.'));
+      } finally {
+        setSaving(false);
+      }
     }
   }, [user, refreshProfile]);
 
-  const pickHighlight = useCallback(async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert(tr('Permission requise'), tr('Autorise l\'accès à ta galerie dans les réglages.'));
-      return;
+  const savedHighlights = p?.highlights;
+  useEffect(() => {
+    setHighlights(Array.isArray(savedHighlights) ? savedHighlights : []);
+  }, [savedHighlights]);
+
+  const addHighlight = useCallback(async (asset: ImagePicker.ImagePickerAsset, label: string) => {
+    if (!user) return;
+    setSaving(true);
+    try {
+      const isVideo = asset.type === 'video';
+      const url = await uploadMedia(user.id, asset.uri, 'highlight', asset.mimeType);
+      const next: Highlight[] = [...highlights, { id: Date.now().toString(), uri: url, type: isVideo ? 'video' : 'image', label }];
+      const { error } = await supabase.from('profiles').update({ highlights: next } as any).eq('id', user.id);
+      if (error) throw new Error(tr('Impossible de sauvegarder les modifications.'));
+      setHighlights(next);
+      await refreshProfile();
+    } catch (err) {
+      logger.captureError('profile_add_highlight', err);
+      Alert.alert(tr('Erreur'), err instanceof Error ? err.message : tr('Envoi du fichier impossible. Réessayez.'));
+    } finally {
+      setSaving(false);
     }
+  }, [user, highlights, refreshProfile]);
+
+  const pickHighlight = useCallback(async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: 'all' as any,
       allowsEditing: false,
       quality: 0.85,
       videoMaxDuration: 60,
+      // JPEG / H.264 rather than HEIC / HEVC, which web and Android cannot always show
+      preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
     });
     if (!result.canceled) {
       const asset = result.assets[0];
-      const isVideo = asset.type === 'video';
       Alert.prompt
         ? Alert.prompt(tr('Nom du contenu'), tr('Donne un nom à ce contenu à la une'), (name) => {
-            if (name?.trim()) {
-              const hl: Highlight = { id: Date.now().toString(), uri: asset.uri, type: isVideo ? 'video' : 'image', label: name.trim() };
-              setHighlights(prev => [...prev, hl]);
-            }
+            if (name?.trim()) addHighlight(asset, name.trim());
           }, 'plain-text', '')
-        : Alert.alert(tr('Nouveau contenu'), tr('Contenu ajouté !'), [{ text: 'OK', onPress: () => {
-            const hl: Highlight = { id: Date.now().toString(), uri: asset.uri, type: isVideo ? 'video' : 'image', label: tr('À la une') };
-            setHighlights(prev => [...prev, hl]);
-          }}]);
+        : addHighlight(asset, tr('À la une'));
     }
-  }, []);
+  }, [addHighlight]);
 
   useEffect(() => {
     if (!user || !profile) return;
@@ -205,8 +224,8 @@ export default function ProfileScreen() {
     if (!user) return;
     supabase
       .from('reviews')
-      .select('*')
-      .eq('reviewed_user_id', user.id)
+      .select('*, reviewer:profiles!reviews_reviewer_id_fkey(display_name)')
+      .eq('reviewed_id', user.id)
       .order('created_at', { ascending: false })
       .limit(10)
       .then(({ data }) => setReviews(data || []));
@@ -219,11 +238,6 @@ export default function ProfileScreen() {
   };
 
   const pickAnnonceImage = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert(tr('Permission refusée'), tr('Autorisez l\'accès à la galerie pour ajouter une photo.'));
-      return;
-    }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: 'images' as any,
       allowsEditing: true,
@@ -277,6 +291,7 @@ export default function ProfileScreen() {
 
     setSavingAnnonce(true);
     try {
+      const imageUrl = aImage ? await uploadMedia(user.id, aImage, 'annonce') : null;
       const payload = {
         user_id: user.id,
         title: aTitle.trim(),
@@ -285,7 +300,7 @@ export default function ProfileScreen() {
         price: priceInCents,
         price_type: 'fixe' as const,
         accept_offers: aAcceptOffers,
-        image_url: aImage ?? null,
+        image_url: imageUrl,
       };
 
       if (editingAnnonce) {
@@ -303,7 +318,7 @@ export default function ProfileScreen() {
       setAnnonceModal(false);
     } catch (err) {
       logger.captureError('profile_save_annonce', err);
-      Alert.alert(tr('Erreur'), tr('Impossible de sauvegarder l\'annonce.'));
+      Alert.alert(tr('Erreur'), tr('Impossible de sauvegarder l\'annonce.') + (err instanceof Error ? `\n${err.message}` : ''));
     } finally {
       setSavingAnnonce(false);
     }
@@ -495,7 +510,9 @@ export default function ProfileScreen() {
           {highlights.map((hl, idx) => (
             <TouchableOpacity key={hl.id} style={styles.highlightItemWrap} onPress={() => setLightboxIdx(idx)} activeOpacity={0.85}>
               <View style={[styles.highlightRing, { borderColor: theme.accent }]}>
-                <Image source={{ uri: hl.uri }} style={styles.highlightThumb} resizeMode="cover" />
+                {hl.type === 'video'
+                  ? <View style={[styles.highlightThumb, { backgroundColor: theme.textMuted }]} />
+                  : <Image source={{ uri: hl.uri }} style={styles.highlightThumb} resizeMode="cover" />}
                 {hl.type === 'video' && (
                   <View style={styles.highlightPlayOverlay}>
                     <Play size={16} color="#fff" fill="#fff" strokeWidth={0} />
@@ -622,11 +639,11 @@ export default function ProfileScreen() {
                   <View style={styles.reviewHeader}>
                     <View style={[styles.reviewAvatar, { backgroundColor: theme.accentLight, alignItems: 'center', justifyContent: 'center' }]}>
                       <Text style={{ fontSize: 14, color: theme.accent, fontWeight: '700' }}>
-                        {(rv.reviewer_name || '?')[0].toUpperCase()}
+                        {(rv.reviewer?.display_name || '?')[0].toUpperCase()}
                       </Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.reviewAuthor, { color: theme.textPrimary }]}>{rv.reviewer_name || tr('Utilisateur')}</Text>
+                      <Text style={[styles.reviewAuthor, { color: theme.textPrimary }]}>{rv.reviewer?.display_name || tr('Utilisateur')}</Text>
                       <View style={{ flexDirection: 'row', gap: 2 }}>
                         {[1, 2, 3, 4, 5].map(i => (
                           <Text key={i} style={{ fontSize: 12, color: i <= rv.rating ? theme.accentEnd : theme.border }}>★</Text>
@@ -678,7 +695,9 @@ export default function ProfileScreen() {
             <X size={24} color="#fff" strokeWidth={2.5} />
           </TouchableOpacity>
           {lightboxIdx !== null && highlights[lightboxIdx] && (
-            <Image source={{ uri: highlights[lightboxIdx].uri }} style={styles.lightboxImg} resizeMode="contain" />
+            highlights[lightboxIdx].type === 'video'
+              ? <VideoLightbox key={highlights[lightboxIdx].id} uri={highlights[lightboxIdx].uri} style={styles.lightboxImg as any} />
+              : <Image source={{ uri: highlights[lightboxIdx].uri }} style={styles.lightboxImg} resizeMode="contain" />
           )}
           {lightboxIdx !== null && (
             <View style={styles.lightboxDots}>

@@ -45,7 +45,7 @@ async function getPricingInsight(query: string) {
 }
 
 async function getMatchingAdvice(query: string) {
-  const { data: infs } = await supabase.from('profiles').select('display_name,niche,influencer_category,influencer_score,avg_engagement_rate').eq('role', 'influencer').order('influencer_score', { ascending: false }).limit(5);
+  const { data: infs } = await supabase.from('profiles').select('display_name,niche,influencer_category,influencer_score,avg_engagement_rate').eq('role', 'influencer').eq('onboarding_completed', true).order('influencer_score', { ascending: false }).limit(5);
   if (!infs?.length) return tr('Aucun influenceur disponible pour le moment. Revenez plus tard !');
 
   const lines = [tr('**Top influenceurs recommandés :**\n')];

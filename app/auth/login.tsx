@@ -163,6 +163,13 @@ export default function LoginScreen() {
               </View>
 
               <TouchableOpacity
+                style={styles.forgot}
+                onPress={() => router.push({ pathname: '/auth/forgot-password', params: { email: email.trim() } } as any)}
+              >
+                <Text style={[styles.footerLink, { color: theme.accent }]}>{tr('Mot de passe oublié ?')}</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
                 style={[
                   styles.btnPrimary,
                   { backgroundColor: theme.accent, shadowColor: theme.accent },
@@ -230,5 +237,6 @@ const styles = StyleSheet.create({
   btnPrimaryText: { fontSize: 17, fontWeight: '700' },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 36 },
   footerText: { fontSize: 15 },
+  forgot: { alignSelf: 'flex-end' },
   footerLink: { fontSize: 15, fontWeight: '700' },
 });

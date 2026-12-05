@@ -11,6 +11,7 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
 import path from 'node:path';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { seed } from './seed.mjs';
@@ -167,6 +168,9 @@ function currentUserId(req) {
   return p?.sub ?? null;
 }
 
+// Password reset codes, printed in this terminal instead of being emailed
+const recoveryCodes = new Map(); // email → { code, expires, attempts }
+
 async function handleAuth(req, res, url, body) {
   const route = url.pathname.replace('/auth/v1', '');
   if (route === '/signup' && req.method === 'POST') {
@@ -196,6 +200,25 @@ async function handleAuth(req, res, url, body) {
       return send(res, 200, makeSession(user));
     }
     return authError(res, 400, 'unsupported_grant_type', `Unsupported grant_type ${grant}`);
+  }
+  if (route === '/recover' && req.method === 'POST') {
+    const email = String(body.email || '').trim().toLowerCase();
+    if (db.prepare('SELECT 1 FROM auth_users WHERE email = ?').get(email)) {
+      const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+      recoveryCodes.set(email, { code, expires: Date.now() + 3_600_000, attempts: 0 });
+      console.log(`[local-db] Code de réinitialisation pour ${email} : ${code}`);
+    }
+    return send(res, 200, {});
+  }
+  if (route === '/verify' && req.method === 'POST') {
+    const email = String(body.email || '').trim().toLowerCase();
+    const entry = body.type === 'recovery' ? recoveryCodes.get(email) : null;
+    if (!entry || entry.expires < Date.now() || ++entry.attempts > 5 || entry.code !== String(body.token)) {
+      return authError(res, 403, 'otp_expired', 'Token has expired or is invalid');
+    }
+    recoveryCodes.delete(email);
+    const r = db.prepare('SELECT data FROM auth_users WHERE email = ?').get(email);
+    return send(res, 200, makeSession(JSON.parse(r.data)));
   }
   if (route === '/user') {
     const uid = currentUserId(req);
@@ -401,7 +424,7 @@ const WRITE_LOCKED_TABLES = new Set([
 ]);
 const PROTECTED_COLUMNS = {
   profiles: ['is_identity_verified', 'verified_badge', 'verified_platform', 'verified_username', 'verified_at',
-    'influencer_score', 'referred_by', 'referral_code', 'is_admin'],
+    'influencer_score', 'referred_by', 'referral_code', 'is_admin', 'average_rating', 'review_count'],
   user_personal_data: ['rib_verified'],
 };
 
@@ -541,7 +564,62 @@ function handleFunction(req, res, url, body) {
     db.exec('COMMIT');
     return send(res, 200, { url: body.success_url || null, simulated: true });
   }
+  if (name === 'delete-account') {
+    if (!uid) return send(res, 401, { success: false, error: 'Non authentifié' });
+    const r = db.prepare('SELECT pass_hash FROM auth_users WHERE id = ?').get(uid);
+    if (!r || !checkPassword(String(body.password || ''), r.pass_hash)) {
+      return send(res, 200, { success: false, error: 'Mot de passe incorrect' });
+    }
+    db.exec('BEGIN');
+    try {
+      const result = RPCS.delete_account({ p_user_id: uid, p_forfeit_balance: body.forfeit_balance === true });
+      if (result.success) {
+        db.prepare('DELETE FROM refresh_tokens WHERE user_id = ?').run(uid);
+        db.prepare('DELETE FROM auth_users WHERE id = ?').run(uid);
+      }
+      db.exec('COMMIT');
+      return send(res, 200, result);
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+  }
   return send(res, 501, { error: `Edge function ${name} non disponible en local` });
+}
+
+// ─── Storage (public bucket, files kept under local-db/uploads/) ─────────────
+const UPLOADS = path.join(DIR, 'uploads');
+
+function readBytes(req) {
+  return new Promise((resolve) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+  });
+}
+
+async function handleStorage(req, res, url) {
+  const isPublic = url.pathname.startsWith('/storage/v1/object/public/');
+  const rel = decodeURIComponent(url.pathname.replace(/^\/storage\/v1\/object\/(public\/)?/, ''));
+  const file = path.join(UPLOADS, rel);
+  if (!file.startsWith(UPLOADS + path.sep)) return send(res, 400, { error: 'invalid path' });
+  if (req.method === 'GET' && isPublic) {
+    if (!fs.existsSync(file)) return send(res, 404, { error: 'not found' });
+    const type = fs.existsSync(`${file}.type`) ? fs.readFileSync(`${file}.type`, 'utf8') : 'application/octet-stream';
+    res.writeHead(200, { ...CORS, 'Content-Type': type });
+    return res.end(fs.readFileSync(file));
+  }
+  if (req.method === 'POST') {
+    const uid = currentUserId(req);
+    // Same rule as the storage policy: users write only in their own folder
+    if (!uid || rel.split('/')[1] !== uid) return send(res, 403, { error: 'new row violates row-level security policy' });
+    const bytes = await readBytes(req);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, bytes);
+    fs.writeFileSync(`${file}.type`, String(req.headers['content-type'] || 'application/octet-stream'));
+    return send(res, 200, { Key: rel });
+  }
+  return send(res, 501, { error: 'storage operation not available locally' });
 }
 
 // ─── HTTP plumbing ───────────────────────────────────────────────────────────
@@ -579,6 +657,7 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
   const url = new URL(req.url, `http://localhost:${PORT}`);
+  if (url.pathname.startsWith('/storage/v1/object/')) return handleStorage(req, res, url);
   const body = await readBody(req);
   try {
     if (url.pathname.startsWith('/auth/v1')) return await handleAuth(req, res, url, body);

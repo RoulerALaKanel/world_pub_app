@@ -315,6 +315,10 @@ export function createRpcs({ store, insertRow, now, nextCounter }) {
         return fail('Vous avez déjà laissé un avis pour cette commande');
       }
       insertRow('reviews', { reviewer_id: uid, reviewed_id: other, order_id: order.id, rating: p_rating, comment: String(p_comment ?? '').slice(0, 1000) });
+      const received = store.all('reviews').filter((r) => r.reviewed_id === other);
+      const profile = store.get('profiles', other);
+      if (profile) store.put('profiles', { ...profile, review_count: received.length,
+        average_rating: +(received.reduce((s, r) => s + Number(r.rating), 0) / received.length).toFixed(2) });
       notify(other, 'recommendation', 'Nouvel avis reçu', `${p_rating}/5`);
       return { success: true };
     },
@@ -423,6 +427,67 @@ export function createRpcs({ store, insertRow, now, nextCounter }) {
       return { success: true };
     },
 
+    // Mirror of 20261205120000_account_deletion.sql (server only)
+    delete_account({ p_user_id, p_forfeit_balance }) {
+      const p = store.get('profiles', p_user_id);
+      if (!p || p.deleted_at) return { success: true };
+      const mine = (o) => o.merchant_id === p_user_id || o.influencer_id === p_user_id;
+      const orders = store.all('orders').filter(mine);
+      if (orders.some((o) => !['completed', 'cancelled'].includes(o.status))) {
+        return fail('Terminez ou annulez vos commandes en cours avant de supprimer votre compte');
+      }
+      if (store.all('transactions').some((t) => t.user_id === p_user_id && t.type === 'withdrawal' && t.status === 'pending')) {
+        return fail('Un retrait est en cours de traitement : attendez le virement avant de supprimer votre compte');
+      }
+      const w = walletOf(p_user_id);
+      if ((w?.pending_balance ?? 0) > 0) return fail('Des fonds sont encore en attente sur votre portefeuille');
+      const balance = w?.balance ?? 0;
+      if (balance >= 1000) return fail('Retirez le solde de votre portefeuille avant de supprimer votre compte');
+      if (balance > 0 && !p_forfeit_balance) {
+        return { ...fail('Confirmez l\'abandon du solde restant pour supprimer votre compte'), forfeit_required: balance };
+      }
+
+      orders.filter((o) => o.status === 'completed').forEach(generateInvoice);
+      const party = { display_name: p.display_name, location: p.location };
+      for (const i of store.all('invoices')) {
+        if (!mine(i)) continue;
+        store.put('invoices', { ...i, [i.merchant_id === p_user_id ? 'merchant_snapshot' : 'influencer_snapshot']: party });
+      }
+      const personal = store.all('user_personal_data').find((d) => d.user_id === p_user_id) ?? null;
+      insertRow('deleted_accounts', { id: p_user_id, user_id: p_user_id, forfeited_amount: balance,
+        identity: { ...party, siret: p.siret ?? null, personal_data: personal }, deleted_at: now() });
+
+      updateWallet(p_user_id, () => ({ balance: 0, active_pack_id: null, pack_expires_at: null, pack_auto_renew: false }));
+      for (const r of store.all('referrals')) {
+        if (r.referrer_id === p_user_id || r.referred_id === p_user_id) store.put('referrals', { ...r, status: 'inactive' });
+      }
+      const purge = (table, ...cols) => store.all(table)
+        .filter((r) => cols.some((c) => r[c] === p_user_id))
+        .forEach((r) => store.del(table, r.id));
+      ['user_personal_data', 'identity_verifications', 'ai_sessions', 'notifications', 'app_logs', 'flash_offer_saves']
+        .forEach((t) => purge(t, 'user_id'));
+      purge('cart_items', 'buyer_id', 'seller_id');
+      purge('influencer_services', 'influencer_id');
+      purge('service_packs', 'influencer_id');
+      purge('flash_offers', 'seller_id');
+      purge('campaigns', 'merchant_id');
+      for (const a of store.all('annonces').filter((x) => x.user_id === p_user_id)) {
+        store.put('annonces', { ...a, status: 'deleted', title: 'Annonce supprimée', description: '', image_url: null });
+      }
+      store.put('profiles', {
+        ...p, display_name: 'Compte supprimé', username: null, bio: '', avatar_url: '', cover_url: null,
+        website_url: null, location: '', location_display: null, languages: [], niche: '', category: null,
+        objectives: [], highlights: [], social_links: {}, social_stats: {}, instagram_handle: null,
+        tiktok_handle: null, youtube_handle: null, twitch_handle: null, snapchat_handle: null, kick_handle: null,
+        platforms_connected: [], account_type: null, siret: null, followers_count: 0, total_followers: 0,
+        total_avg_views: 0, avg_engagement_rate: 0, influencer_score: 0, influencer_category: null,
+        is_identity_verified: false, verified_badge: false, verified_platform: null, verified_username: null,
+        verified_at: null, referral_code: null, is_admin: false, is_available: false, profile_public: false,
+        onboarding_completed: false, deleted_at: now(), updated_at: now(),
+      });
+      return { success: true };
+    },
+
     /** Local stand-in for the Stripe webhook (see /functions/v1/create-checkout-session) */
     credit_wallet_deposit({ p_user_id, p_amount, p_payment_ref }) {
       if (store.all('transactions').some((t) => t.metadata?.payment_ref === p_payment_ref)) return { success: true, duplicate: true };
@@ -436,4 +501,4 @@ export function createRpcs({ store, insertRow, now, nextCounter }) {
 }
 
 /** RPCs the production database refuses to authenticated users */
-export const SERVER_ONLY_RPCS = new Set(['credit_wallet_deposit', 'increment_wallet', 'renew_commission_packs']);
+export const SERVER_ONLY_RPCS = new Set(['delete_account', 'credit_wallet_deposit', 'increment_wallet', 'renew_commission_packs']);

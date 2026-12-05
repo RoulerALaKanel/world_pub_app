@@ -144,17 +144,6 @@ export default function SettingsScreen() {
     );
   }, [signOut]);
 
-  const handleDeleteAccount = useCallback(() => {
-    Alert.alert(
-      tr('Supprimer mon compte'),
-      tr('Cette action est irréversible. Toutes vos données, services et transactions seront définitivement supprimés.'),
-      [
-        { text: tr('Annuler'), style: 'cancel' },
-        { text: tr('Supprimer'), style: 'destructive', onPress: () => {} },
-      ]
-    );
-  }, []);
-
   const goto = (route: string) => () => router.push(route as any);
 
   // sub-screen routes live in /screens/ (Stack navigation, not Tabs)
@@ -332,7 +321,7 @@ export default function SettingsScreen() {
             <Ionicons name="log-out-outline" size={22} color={theme.warning} style={styles.rowIcon} />
             <Text style={[styles.dangerRowWarning, { color: theme.warning }]}>{t('logout')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.row} onPress={handleDeleteAccount} activeOpacity={0.7}>
+          <TouchableOpacity style={styles.row} onPress={goto('/screens/delete-account')} activeOpacity={0.7}>
             <Ionicons name="trash-outline" size={22} color={theme.danger} style={styles.rowIcon} />
             <Text style={[styles.dangerRowError, { color: theme.danger }]}>{t('delete_account')}</Text>
           </TouchableOpacity>

@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
+import Constants from 'expo-constants';
 import { useAppMode } from '../../src/context/AppModeContext';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { Radius } from '../../src/lib/theme';
@@ -47,6 +48,10 @@ const FRANCE_REGION = {
   latitudeDelta: 8,
   longitudeDelta: 8,
 };
+
+// Without its API key, Google Maps crashes the app on Android (see app.config.js)
+const MAP_UNAVAILABLE = Platform.OS === 'android' && !Constants.expoConfig?.extra?.hasAndroidMapsKey
+  && Constants.executionEnvironment !== 'storeClient'; // Expo Go ships its own key
 
 const openProfile = (p: MapProfile) => {
   if (p.demo) return;
@@ -142,6 +147,8 @@ export default function MapScreen() {
       <View style={{ flex: 1 }}>
         {Platform.OS === 'web'
           ? <WebMap profiles={profiles} dark={isDark} kind={kind} />
+          : MAP_UNAVAILABLE
+          ? <Text style={[styles.unavailable, { color: theme.textSecondary }]}>{tr('La carte n’est pas encore disponible sur cet appareil.')}</Text>
           : <NativeMap profiles={profiles} kind={kind} theme={theme} isDark={isDark} />}
 
         <View style={[styles.countPill, { backgroundColor: theme.surface, borderColor: theme.border }]} pointerEvents="none">
@@ -204,6 +211,7 @@ export default function MapScreen() {
 }
 
 const styles = StyleSheet.create({
+  unavailable: { textAlign: 'center', marginTop: 80, paddingHorizontal: 32, fontSize: 15 },
   container: { flex: 1 },
   markerWrap: {
     width: 38, height: 38, borderRadius: 19,
