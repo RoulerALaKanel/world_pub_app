@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, Image,
-  ActivityIndicator, Modal, FlatList, Alert,
+  ActivityIndicator, FlatList, Alert,
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,7 +12,7 @@ import { Radius, Space, FontSize } from '../../src/lib/theme';
 import { useTheme } from '../../src/theme/ThemeContext';
 import {
   ChevronLeft, Check, MapPin, Star, MessageCircle,
-  Heart, Share2, Grid3x3, X, Lock, MoreVertical,
+  Heart, Share2, Grid3x3, Lock, MoreVertical,
 } from 'lucide-react-native';
 import { cachedQuery } from '../../src/lib/apiClient';
 import { computeTotalFollowers, formatFollowers } from '../../src/utils/platformConfig';
@@ -26,6 +26,7 @@ import { BrandName } from '../../src/components/BrandName';
 import { maskContactInfo } from '../../src/lib/masking';
 
 import { useBlockedIds } from '../../src/lib/safety';
+import { Highlight, HighlightCircle, HighlightViewer } from '../../src/components/Highlights';
 import { SafetyMenu } from '../../src/components/SafetyMenu';
 import { useAppWidth } from '../../src/lib/layout';
 import { tr, locale } from '../../src/i18n/tr';
@@ -53,6 +54,7 @@ interface DisplayUser {
   followers_raw: number;
   joined_at: string;
   tags: string[];
+  highlights: Highlight[];
 }
 
 function fmtNum(n: number) {
@@ -89,6 +91,7 @@ function dbProfileToDisplay(row: any): DisplayUser | null {
     })(),
     joined_at: row.created_at || '',
     tags: [],
+    highlights: Array.isArray(row.highlights) ? row.highlights : [],
   };
 }
 
@@ -418,6 +421,14 @@ export default function PublicProfileScreen() {
           )}
         </View>
 
+        {!isBlocked && user.highlights.length > 0 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.highlightsList}>
+            {user.highlights.map((hl, idx) => (
+              <HighlightCircle key={hl.id} item={hl} onPress={() => setLightboxIdx(idx)} />
+            ))}
+          </ScrollView>
+        )}
+
         {/* Tabs */}
         <View style={[styles.tabsRow, { borderTopColor: theme.border, borderBottomColor: theme.border }]}>
           {[tr('Services'), tr('Avis'), tr('Infos')].map((t, i) => (
@@ -523,14 +534,7 @@ export default function PublicProfileScreen() {
         <View style={{ height: 48 }} />
       </ScrollView>
 
-      {/* Lightbox */}
-      <Modal visible={lightboxIdx !== null} transparent animationType="fade" onRequestClose={() => setLightboxIdx(null)}>
-        <View style={styles.lightboxBg}>
-          <TouchableOpacity style={styles.lightboxClose} onPress={() => setLightboxIdx(null)}>
-            <X size={24} color="#fff" strokeWidth={2.5} />
-          </TouchableOpacity>
-        </View>
-      </Modal>
+      <HighlightViewer items={user.highlights} index={lightboxIdx} onClose={() => setLightboxIdx(null)} />
     </SafeAreaView>
   );
 }
@@ -709,6 +713,5 @@ const styles = StyleSheet.create({
   infoLabel: { flex: 1, fontSize: 14 },
   infoValue: { fontSize: 14, fontWeight: '600' },
 
-  lightboxBg: { flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
-  lightboxClose: { position: 'absolute', top: 50, right: 20, zIndex: 10, padding: 8 },
+  highlightsList: { paddingHorizontal: Space.md, paddingVertical: 14, gap: 14 },
 });

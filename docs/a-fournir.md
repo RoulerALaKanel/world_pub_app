@@ -97,7 +97,7 @@ Comptes de test sur la base : un influenceur (administrateur) et une marque.
       (`9c1f7c29-1d70-49e8-ae87-20b483211653`), remplace le deuxième
 - [ ] Premier build iPhone de test : `npx eas-cli@latest device:create` puis `build -p ios --profile preview`
 - [ ] Inscription avec confirmation par email, connexion, mot de passe oublié (vrai email)
-      (inscription et connexion réussies sur Android le 7 décembre ; reste le mot de passe oublié et l'iPhone)
+      (inscription, connexion et mot de passe oublié réussis sur Android le 7 décembre ; reste l’iPhone)
 - [ ] Envoi d'une photo et d'une vidéo
 - [x] Paiement Stripe en mode test (build « preview ») : 10 € crédités à la marque sur Android le 7 décembre
 - [x] Carte (Android, 7 décembre) : affichage clair et sombre, marqueurs, fiche vers le profil, recentrage, mention des sources

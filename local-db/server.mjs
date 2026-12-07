@@ -646,6 +646,16 @@ async function handleStorage(req, res, url) {
     fs.writeFileSync(`${file}.type`, String(req.headers['content-type'] || 'application/octet-stream'));
     return send(res, 200, { Key: rel });
   }
+  if (req.method === 'DELETE') {
+    const uid = currentUserId(req);
+    const { prefixes = [] } = JSON.parse((await readBytes(req)).toString() || '{}');
+    const removed = prefixes.filter((p) => uid && p.split('/')[0] === uid);
+    for (const p of removed) {
+      const target = path.join(file, p);
+      if (target.startsWith(file + path.sep)) { fs.rmSync(target, { force: true }); fs.rmSync(`${target}.type`, { force: true }); }
+    }
+    return send(res, 200, removed.map((name) => ({ name })));
+  }
   return send(res, 501, { error: 'storage operation not available locally' });
 }
 

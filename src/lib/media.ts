@@ -36,3 +36,11 @@ export async function uploadMedia(userId: string, uri: string, kind: MediaKind, 
   if (error) throw new Error(tr('Envoi du fichier impossible. Réessayez.'));
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
+
+/** Deletes a file uploaded by `uploadMedia` (own folder only). Other addresses are ignored. */
+export async function removeMedia(url: string): Promise<void> {
+  const path = url.split(`/storage/v1/object/public/${BUCKET}/`)[1];
+  if (!path) return;
+  const { error } = await supabase.storage.from(BUCKET).remove([decodeURIComponent(path)]);
+  if (error) throw error;
+}

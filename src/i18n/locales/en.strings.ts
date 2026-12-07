@@ -1323,6 +1323,8 @@ const EN: Record<string, string> = {
   "Nouveau service": "New service",
   "Prix requis": "Price required",
   "Voir le panier": "View cart",
+  "Cette action est définitive.": "This action is permanent.",
+  "Supprimer ce contenu ?": "Delete this content?",
 };
 
 export default EN;

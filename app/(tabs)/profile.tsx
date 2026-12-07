@@ -13,17 +13,16 @@ import { getRarity, RARITY_CONFIG } from '../../src/lib/database.types';
 import { Radius } from '../../src/lib/theme';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { logger } from '../../src/lib/logger';
-import { uploadMedia } from '../../src/lib/media';
-import { VideoLightbox } from '../../src/components/VideoLightbox';
+import { uploadMedia, removeMedia } from '../../src/lib/media';
+import { Highlight, HighlightCircle, HighlightViewer } from '../../src/components/Highlights';
 import {
-  Check, Plus, X, Play, MapPin, Link2, CreditCard as Edit2,
+  Check, Plus, X, MapPin, Link2, CreditCard as Edit2,
   Share2, Star, Grid3x3, Tag, Trash2, Eye, EyeOff, Camera,
 } from 'lucide-react-native';
 import { computeTotalFollowers, formatFollowers } from '../../src/utils/platformConfig';
 
 import { tr, locale } from '../../src/i18n/tr';
 
-interface Highlight { id: string; uri: string; type: 'image' | 'video'; label: string }
 
 interface Annonce {
   id: string;
@@ -177,9 +176,38 @@ export default function ProfileScreen() {
     }
   }, [user, highlights, refreshProfile]);
 
+  const deleteHighlight = useCallback((item: Highlight) => {
+    if (!user) return;
+    Alert.alert(tr('Supprimer ce contenu ?'), tr('Cette action est définitive.'), [
+      { text: tr('Annuler'), style: 'cancel' },
+      {
+        text: tr('Supprimer'),
+        style: 'destructive',
+        onPress: async () => {
+          setSaving(true);
+          try {
+            const next = highlights.filter((h) => h.id !== item.id);
+            const { error } = await supabase.from('profiles').update({ highlights: next } as any).eq('id', user.id);
+            if (error) throw error;
+            setLightboxIdx(null);
+            setHighlights(next);
+            // The profile no longer shows it: a leftover file must not look like a failure
+            await removeMedia(item.uri).catch((err) => logger.captureError('profile_remove_media', err));
+            await refreshProfile();
+          } catch (err) {
+            logger.captureError('profile_delete_highlight', err);
+            Alert.alert(tr('Erreur'), tr('Impossible de sauvegarder les modifications.'));
+          } finally {
+            setSaving(false);
+          }
+        },
+      },
+    ]);
+  }, [user, highlights, refreshProfile]);
+
   const pickHighlight = useCallback(async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: 'all' as any,
+      mediaTypes: ['images', 'videos'],
       allowsEditing: false,
       quality: 0.85,
       videoMaxDuration: 60,
@@ -188,11 +216,14 @@ export default function ProfileScreen() {
     });
     if (!result.canceled) {
       const asset = result.assets[0];
-      Alert.prompt
-        ? Alert.prompt(tr('Nom du contenu'), tr('Donne un nom à ce contenu à la une'), (name) => {
-            if (name?.trim()) addHighlight(asset, name.trim());
-          }, 'plain-text', '')
-        : addHighlight(asset, tr('À la une'));
+      // Alert.prompt exists on Android but does nothing there
+      if (Platform.OS === 'ios') {
+        Alert.prompt(tr('Nom du contenu'), tr('Donne un nom à ce contenu à la une'), (name) => {
+          if (name?.trim()) addHighlight(asset, name.trim());
+        }, 'plain-text', '');
+      } else {
+        addHighlight(asset, tr('À la une'));
+      }
     }
   }, [addHighlight]);
 
@@ -517,19 +548,7 @@ export default function ProfileScreen() {
             <Text style={[styles.highlightLabel, { color: theme.textPrimary }]}>{tr('Ajouter')}</Text>
           </TouchableOpacity>
           {highlights.map((hl, idx) => (
-            <TouchableOpacity key={hl.id} style={styles.highlightItemWrap} onPress={() => setLightboxIdx(idx)} activeOpacity={0.85}>
-              <View style={[styles.highlightRing, { borderColor: theme.accent }]}>
-                {hl.type === 'video'
-                  ? <View style={[styles.highlightThumb, { backgroundColor: theme.textMuted }]} />
-                  : <Image source={{ uri: hl.uri }} style={styles.highlightThumb} resizeMode="cover" />}
-                {hl.type === 'video' && (
-                  <View style={styles.highlightPlayOverlay}>
-                    <Play size={16} color="#fff" fill="#fff" strokeWidth={0} />
-                  </View>
-                )}
-              </View>
-              <Text style={[styles.highlightLabel, { color: theme.textPrimary }]} numberOfLines={1}>{hl.label}</Text>
-            </TouchableOpacity>
+            <HighlightCircle key={hl.id} item={hl} onPress={() => setLightboxIdx(idx)} />
           ))}
         </ScrollView>
 
@@ -697,26 +716,7 @@ export default function ProfileScreen() {
         <View style={{ height: 40 }} />
       </ScrollView>
 
-      {/* Lightbox */}
-      <Modal visible={lightboxIdx !== null} transparent animationType="fade" onRequestClose={() => setLightboxIdx(null)}>
-        <View style={styles.lightboxBg}>
-          <TouchableOpacity style={styles.lightboxClose} onPress={() => setLightboxIdx(null)}>
-            <X size={24} color="#fff" strokeWidth={2.5} />
-          </TouchableOpacity>
-          {lightboxIdx !== null && highlights[lightboxIdx] && (
-            highlights[lightboxIdx].type === 'video'
-              ? <VideoLightbox key={highlights[lightboxIdx].id} uri={highlights[lightboxIdx].uri} style={styles.lightboxImg as any} />
-              : <Image source={{ uri: highlights[lightboxIdx].uri }} style={styles.lightboxImg} resizeMode="contain" />
-          )}
-          {lightboxIdx !== null && (
-            <View style={styles.lightboxDots}>
-              {highlights.map((_, i) => (
-                <View key={i} style={[styles.lightboxDot, i === lightboxIdx && styles.lightboxDotActive]} />
-              ))}
-            </View>
-          )}
-        </View>
-      </Modal>
+      <HighlightViewer items={highlights} index={lightboxIdx} onClose={() => setLightboxIdx(null)} onDelete={deleteHighlight} />
 
       {/* Annonce create / edit modal */}
       <Modal visible={annonceModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setAnnonceModal(false)}>
@@ -957,10 +957,6 @@ const styles = StyleSheet.create({
   highlightsList: { paddingHorizontal: 16, paddingVertical: 14, gap: 14 },
   highlightAddWrap: { alignItems: 'center', gap: 5 },
   highlightAddCircle: { width: 70, height: 70, borderRadius: 35, borderWidth: 2, borderStyle: 'dashed' as any, alignItems: 'center', justifyContent: 'center' },
-  highlightItemWrap: { alignItems: 'center', gap: 5 },
-  highlightRing: { width: 70, height: 70, borderRadius: 35, borderWidth: 2.5, overflow: 'hidden', position: 'relative' },
-  highlightThumb: { width: 62, height: 62, borderRadius: 31, margin: 2 },
-  highlightPlayOverlay: { position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.35)' },
   highlightLabel: { fontSize: 11, textAlign: 'center', maxWidth: 70 },
 
   // ── Annonces section ──────────────────────────────────────────────────────
@@ -1012,12 +1008,6 @@ const styles = StyleSheet.create({
   infoLabel: { flex: 1, fontSize: 14 },
   infoValue: { fontSize: 14, fontWeight: '600' },
 
-  lightboxBg: { flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
-  lightboxClose: { position: 'absolute', top: 50, right: 20, zIndex: 10, padding: 8 },
-  lightboxImg: { width: '100%', aspectRatio: 1 },
-  lightboxDots: { position: 'absolute', bottom: 40, flexDirection: 'row', gap: 6 },
-  lightboxDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.4)' },
-  lightboxDotActive: { backgroundColor: '#fff', width: 18 },
 
   // ── Annonce modal ─────────────────────────────────────────────────────────
   modal: { flex: 1 },
