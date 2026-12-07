@@ -73,6 +73,7 @@ function nextCounter(name) {
 
 // Per-table defaults so screens don't crash on missing columns
 const TABLE_DEFAULTS = {
+  annonces: () => ({ status: 'active', price_type: 'fixe', accept_offers: false, image_url: null }),
   profiles: () => ({
     role: null, display_name: '', bio: '', avatar_url: '', location: '', niche: '',
     objectives: [], social_links: {}, social_stats: {}, onboarding_completed: false,
@@ -428,6 +429,10 @@ const PROTECTED_COLUMNS = {
   user_personal_data: ['rib_verified'],
 };
 
+// Mirror of the trigger in 20261207160000_profile_city.sql
+const withLocation = (row) => ({ ...row, location: row.show_location === false ? '' : (row.location_display ?? '').trim() });
+const setsCity = (o) => 'location_display' in o || 'show_location' in o;
+
 function pgError(res, status, code, message, details = null) {
   send(res, status, { code, message, details, hint: null });
 }
@@ -515,11 +520,12 @@ function handleRest(req, res, url, body) {
         const match = existing.find((e) => conflictCols.every((c) => item[c] !== undefined && String(e[c]) === String(item[c])));
         if (match) {
           if (ignore) continue;
-          written.push(store.put(table, { ...match, ...item, id: match.id, updated_at: now() }));
+          const merged = { ...match, ...item, id: match.id, updated_at: now() };
+          written.push(store.put(table, table === 'profiles' && setsCity(item) ? withLocation(merged) : merged));
           continue;
         }
       }
-      written.push(insertRow(table, item));
+      written.push(insertRow(table, table === 'profiles' && item.location_display != null ? withLocation(item) : item));
     }
     if (!returnRep) { res.writeHead(201, CORS); return res.end(); }
     return finish(written, 201);
@@ -527,7 +533,10 @@ function handleRest(req, res, url, body) {
 
   if (req.method === 'PATCH') {
     const rows = applyFilters(store.all(table), params);
-    const updated = rows.map((r) => store.put(table, { ...r, ...body, id: r.id, updated_at: body.updated_at ?? now() }));
+    const updated = rows.map((r) => {
+      const merged = { ...r, ...body, id: r.id, updated_at: body.updated_at ?? now() };
+      return store.put(table, table === 'profiles' && setsCity(body) ? withLocation(merged) : merged);
+    });
     if (!returnRep) { res.writeHead(204, CORS); return res.end(); }
     return finish(updated);
   }

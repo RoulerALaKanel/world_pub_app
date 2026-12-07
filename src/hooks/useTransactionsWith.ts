@@ -5,7 +5,7 @@ import { logger } from '../lib/logger';
 
 /**
  * Retourne un Set des user_id avec lesquels l'utilisateur courant
- * a effectué au moins une transaction complétée.
+ * a au moins une commande terminée.
  * Utilisé pour décider si un nom de marque doit être masqué.
  */
 export function useTransactionsWith(): { transactedWith: Set<string>; loading: boolean } {
@@ -18,16 +18,16 @@ export function useTransactionsWith(): { transactedWith: Set<string>; loading: b
 
     const load = async () => {
       try {
-        const { data } = await supabase
-          .from('transactions')
-          .select('user_id, recipient_id')
+        const { data, error } = await supabase
+          .from('orders')
+          .select('merchant_id, influencer_id')
           .eq('status', 'completed')
-          .or(`user_id.eq.${user.id},recipient_id.eq.${user.id}`);
+          .or(`merchant_id.eq.${user.id},influencer_id.eq.${user.id}`);
+        if (error) throw error;
 
         const ids = new Set<string>();
-        (data || []).forEach((t: any) => {
-          if (t.user_id !== user.id) ids.add(t.user_id);
-          if (t.recipient_id && t.recipient_id !== user.id) ids.add(t.recipient_id);
+        (data || []).forEach((o) => {
+          ids.add(o.merchant_id === user.id ? o.influencer_id : o.merchant_id);
         });
         setTransactedWith(ids);
       } catch (err) {

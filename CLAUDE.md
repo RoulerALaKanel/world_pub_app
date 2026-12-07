@@ -172,6 +172,14 @@ were callable by anyone through PUBLIC. A new function that must not be an RPC: 
 Picked media must go through `uploadMedia()` (`src/lib/media.ts`): never save a device path
 `20261207120000_reports_and_blocks` — `user_blocks`, `content_reports`, admin moderation RPCs. Lists of people
 must hide `useBlockedIds()` (`src/lib/safety.ts`); user photos go through `<Avatar>` (no stock photo fallback)
+`20261207130000_annonce_categories` — `annonces.category` holds a comma-separated list (ad types, networks):
+the five-value check is replaced by a length limit. The local mock does not enforce CHECK constraints.
+`20261207140000_close_access_holes` — negotiations, collaboration history and identity verifications are no longer
+user-writable; on `messages` only `is_read` and on `conversations` only `last_message_at` can be updated; a conversation
+needs a shared order. Permissive policies are OR'ed: drop the old one when adding a stricter one
+`20261207150000_realtime_tables` — a table listened to with `postgres_changes` must be in the `supabase_realtime` publication
+`20261207160000_profile_city` — screens write the city to `profiles.location_display`; a trigger copies it to `location`
+(read by the map, lists and invoices), empty when `show_location` is off
 
 All tables use RLS. Always `enable row level security` and add explicit policies for any new table — never use `USING (true)`.
 

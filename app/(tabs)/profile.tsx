@@ -67,6 +67,12 @@ const SOCIAL_NETWORKS = [
   { value: 'facebook',  label: tr('Facebook'),  color: '#1877F2' },
 ];
 
+/** `category` is a comma-separated list of ad types and networks (older rows: one category) */
+const categoryLabel = (category: string) => category.split(',').map((value) => {
+  if (value.startsWith('autre:')) return value.slice('autre:'.length);
+  return [...PUB_TYPES, ...SOCIAL_NETWORKS, ...CATEGORIES].find(c => c.value === value)?.label ?? value;
+}).join(' · ');
+
 const formatPrice = (cents: number, type: string) => {
   if (type === 'sur_devis') return tr('Sur devis');
   const amount = (cents / 100).toLocaleString(locale(), { style: 'currency', currency: 'EUR' });
@@ -556,7 +562,7 @@ export default function ProfileScreen() {
                 <View style={styles.annonceCardTop}>
                   <View style={[styles.annonceCatBadge, { backgroundColor: theme.accent + '18', borderColor: theme.accent + '35' }]}>
                     <Text style={[styles.annonceCatText, { color: theme.accent }]}>
-                      {CATEGORIES.find(c => c.value === a.category)?.label ?? a.category}
+                      {categoryLabel(a.category)}
                     </Text>
                   </View>
                   {a.status === 'paused' && (

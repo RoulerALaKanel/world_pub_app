@@ -83,6 +83,8 @@ export function geocodeCity(location: string | null | undefined): LatLng | null 
     n.split(/[,(/]/)[0].trim(),
     n.replace(/\d+(er|e|eme)?\b/g, '').replace(/[,()]/g, ' ').replace(/\s+/g, ' ').trim(),
     n.split(/[,(/]/)[0].replace(/\d+(er|e|eme)?\b/g, '').trim(),
+    // "Paris France" (no comma). Tried last: "Fort-de-France" must match as a whole first
+    n.replace(/(\s+-)?\s+france$/, ''),
   ];
   for (const c of candidates) {
     const hit = CITIES[c] ?? CITIES[c.replace(/\s+/g, '-')];

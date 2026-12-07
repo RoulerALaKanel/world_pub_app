@@ -35,6 +35,9 @@ dans un terminal, Supabase ou EAS.
 ## 3. Supabase
 Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszubhbsoqcojm` n'existe plus.
 - [x] Appliquer les migrations : `supabase db push`
+- [x] 3 migrations du 7 décembre appliquées en production (`20261207130000` publication des services,
+      `20261207140000` failles d'accès, `20261207150000` temps réel)
+- [x] Ville du profil recopiée pour la carte (`20261207160000`), appliquée le 7 décembre
 - [x] Déployer les fonctions : `supabase functions deploy delete-account` et
       `supabase functions deploy stripe-webhook --no-verify-jwt` (puis vérifier les autres fonctions)
 - [ ] Secrets : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_ORIGINS`, `ANTHROPIC_API_KEY`,
@@ -70,6 +73,8 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
       d'ouvrir les secondes. Les brancher ou les retirer
 - [ ] Ouvrir une pull request vers `main`
 
+- [ ] Le SIRET (et les autres colonnes de `profiles`) est lisible par tout utilisateur connecté : le restreindre
+
 ## 6. Juridique
 - [ ] Faire relire CGU et politique de confidentialité : durée de conservation des pièces d'identité,
       données gardées après suppression de compte (aucune purge automatique), tolérance zéro pour les abus
@@ -86,16 +91,18 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
 ## 8. Tests sur vrais téléphones (un iPhone et un Android)
 Comptes de test sur la base : un influenceur (administrateur) et une marque.
 - [x] Premier build Android de test : `npx eas-cli@latest build -p android --profile preview`
-- [ ] Deuxième build Android (corrections et carte MapLibre) : lancé le 7 décembre, en file d'attente
+- [ ] Deuxième build Android (corrections et carte MapLibre) : prêt le 7 décembre
       (`b8e5dfa2-09e6-4eb6-861f-8fe52c3027d3`), à installer par-dessus l'ancien
+- [x] Troisième build Android (achat des services) : prêt et accessible le 7 décembre
+      (`9c1f7c29-1d70-49e8-ae87-20b483211653`), remplace le deuxième
 - [ ] Premier build iPhone de test : `npx eas-cli@latest device:create` puis `build -p ios --profile preview`
 - [ ] Inscription avec confirmation par email, connexion, mot de passe oublié (vrai email)
       (inscription et connexion réussies sur Android le 7 décembre ; reste le mot de passe oublié et l'iPhone)
 - [ ] Envoi d'une photo et d'une vidéo
 - [x] Paiement Stripe en mode test (build « preview ») : 10 € crédités à la marque sur Android le 7 décembre
-- [ ] Carte : affichage clair et sombre, marqueurs, fiche vers le profil, recentrage, mention des sources
+- [x] Carte (Android, 7 décembre) : affichage clair et sombre, marqueurs, fiche vers le profil, recentrage, mention des sources
       (la ville du profil doit être reconnue). Vérifier aussi la carte sur le web
 - [ ] Listes « Découvrir les influenceurs / marques »
 - [ ] Messages, signalement et blocage (puis traitement dans l'administration)
 - [ ] Suppression de compte (avec un compte jetable)
-- [ ] Commande complète avec les deux comptes (build suivant) : achat, acceptation, livraison, validation
+- [x] Commande complète avec les deux comptes : achat, acceptation, livraison, validation, facture (7 décembre)
