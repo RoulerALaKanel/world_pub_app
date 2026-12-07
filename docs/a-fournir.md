@@ -38,8 +38,9 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
       - [ ] Identifiants des réseaux sociaux
 - [ ] Vérifier le mode Stripe : `STRIPE_SECRET_KEY` (`sk_test_` pendant les tests) et
       `STRIPE_WEBHOOK_SECRET` doivent être du même mode que la clé publiable du build
-- [ ] Modèle d'email « Reset password » : ajouter `{{ .Token }}` (sinon le mot de passe oublié ne marche pas)
-- [ ] Configurer un serveur d'envoi d'emails (SMTP) : nécessaire aussi à la confirmation d'inscription
+- [x] Modèle d'email « Reset password » : ajouter `{{ .Token }}` (sinon le mot de passe oublié ne marche pas)
+- [x] Configurer un serveur d'envoi d'emails (SMTP) : nécessaire aussi à la confirmation d'inscription
+      (Gmail `worldpub.contact`, provisoire : passer à un domaine avant publication. Envoi vérifié le 7 décembre)
 - [x] Activer l'extension `pg_cron` avant les migrations, ou planifier `renew_commission_packs` ensuite
 - [ ] Désigner un administrateur (`profiles.is_admin = true`) : retraits et signalements
 - [ ] Conseillé : un projet Supabase séparé pour les tests (aujourd'hui « preview » et « production » partagent la même base)
@@ -71,9 +72,10 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
 - [ ] Comptes Google Play personnels récents : un test fermé peut être exigé avant publication (à vérifier)
 
 ## 8. Tests sur vrais téléphones (un iPhone et un Android)
-- [ ] Premier build Android de test : `npx eas-cli@latest build -p android --profile preview`
+- [x] Premier build Android de test : `npx eas-cli@latest build -p android --profile preview`
 - [ ] Premier build iPhone de test : `npx eas-cli@latest device:create` puis `build -p ios --profile preview`
 - [ ] Inscription avec confirmation par email, connexion, mot de passe oublié (vrai email)
+      (inscription et connexion réussies sur Android le 7 décembre ; reste le mot de passe oublié et l'iPhone)
 - [ ] Envoi d'une photo et d'une vidéo
 - [ ] Paiement Stripe en mode test (build « preview »)
 - [ ] Carte, messages, signalement et blocage, suppression de compte, compte influenceur
