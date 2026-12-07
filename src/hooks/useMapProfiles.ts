@@ -1,4 +1,4 @@
-// Profiles to show on the map (web: mapcn, native: react-native-maps).
+// Profiles to show on the map (web: mapcn, native: MapLibre).
 // Coordinates come from the profile's free-text city (src/data/frCities.ts).
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';

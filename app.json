@@ -99,6 +99,7 @@
         }
       ],
       "expo-localization",
+      "@maplibre/maplibre-react-native",
       [
         "@stripe/stripe-react-native",
         {

@@ -4,6 +4,7 @@ import '../global.css';
 import { router } from 'expo-router';
 import { Map, MapControls, MapMarker, MarkerContent, MarkerPopup, MarkerTooltip } from '@/components/ui/map';
 import { formatFollowers, type MapProfile } from '../src/hooks/useMapProfiles';
+import { MAP_STYLES, FRANCE_CENTER } from '../src/lib/mapStyles';
 
 import { tr } from '../src/i18n/tr';
 // maplibre-gl reads `import.meta.url` (rewritten by babel-preset-expo to
@@ -14,8 +15,6 @@ if (typeof globalThis !== 'undefined') {
   (globalThis as unknown as { __ExpoImportMetaRegistry: { url: string } }).__ExpoImportMetaRegistry = { url: 'about:blank' };
 }
 
-const FRANCE_CENTER: [number, number] = [2.3488, 46.6034]; // [lng, lat]
-
 interface Props {
   profiles: MapProfile[];
   dark: boolean;
@@ -25,7 +24,7 @@ interface Props {
 export default function WebMap({ profiles, dark, kind }: Props) {
   return (
     <div className={`relative h-full w-full${dark ? ' dark' : ''}`}>
-      <Map center={FRANCE_CENTER} zoom={5} theme={dark ? 'dark' : 'light'} className="h-full w-full">
+      <Map center={FRANCE_CENTER} zoom={5} theme={dark ? 'dark' : 'light'} styles={MAP_STYLES} className="h-full w-full">
         <MapControls position="bottom-right" showZoom showLocate showFullscreen />
         {profiles.map((p) => (
           <MapMarker key={p.id} longitude={p.longitude} latitude={p.latitude}>
