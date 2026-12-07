@@ -1,6 +1,6 @@
 # World Pub — ce qu'il faut pour publier sur iOS et Android
 
-Mise à jour du 5 décembre 2026. Détail et suivi : `docs/rapport-publication.html`.
+Mise à jour du 7 décembre 2026. Détail et suivi : `docs/rapport-publication.html`.
 
 Les mots de passe et clés secrètes ne doivent pas être envoyés par message : ils se saisissent directement
 dans un terminal, Supabase ou EAS.
@@ -8,12 +8,14 @@ dans un terminal, Supabase ou EAS.
 ## 0. Avant le premier build
 - [x] `package-lock.json` rétabli et vérifié avec `npm ci`
 - [x] Travail commité et poussé sur `feat/preparation-publication`
+- [x] Branche `worktree-supabase-deploy-fix` fusionnée (nouveau projet Supabase, confirmation d'email)
 
 ## 1. Comptes et accès
 - [ ] Compte Apple Developer (99 $/an)
 - [ ] Compte Google Play Console (25 $ une fois)
 - [x] Compte Expo ayant accès au projet EAS `28fa1eab-0872-4b73-822a-4b4039ddbff6` (référencé dans `app.json`),
       connecté sur le PC : `npx eas-cli@latest login`
+      (compte `rouleralakanel`, projet `@rouleralakanels-team/world-pub`, offre gratuite)
 - [x] Node.js installé sur le PC
 - [x] Accès au projet Supabase et au compte Stripe
 
@@ -21,7 +23,8 @@ dans un terminal, Supabase ou EAS.
 - [x] `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` : clé publiable de test (preview) et de production (production)
 - [ ] `GOOGLE_MAPS_ANDROID_API_KEY` : clé « Maps SDK for Android », restreinte à `app.worldpub.mobile`.
       Sans elle, la carte est désactivée sur Android
-- [ ] Ajout des variables : `npx eas-cli@latest env:set`
+- [ ] Ajout des variables : `npx eas-cli@latest env:set` (Stripe fait, reste Google Maps,
+      reporté : un compte de facturation Google est en général demandé)
 
 ## 3. Supabase
 Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszubhbsoqcojm` n'existe plus.
@@ -30,11 +33,16 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
       `supabase functions deploy stripe-webhook --no-verify-jwt` (puis vérifier les autres fonctions)
 - [ ] Secrets : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_ORIGINS`, `ANTHROPIC_API_KEY`,
       identifiants des réseaux sociaux (`*_CLIENT_ID` / `*_CLIENT_SECRET`)
+      - [x] `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY` enregistrés
+      - [ ] `APP_ORIGINS` (adresse du site web)
+      - [ ] Identifiants des réseaux sociaux
+- [ ] Vérifier le mode Stripe : `STRIPE_SECRET_KEY` (`sk_test_` pendant les tests) et
+      `STRIPE_WEBHOOK_SECRET` doivent être du même mode que la clé publiable du build
 - [ ] Modèle d'email « Reset password » : ajouter `{{ .Token }}` (sinon le mot de passe oublié ne marche pas)
-- [ ] Configurer un serveur d'envoi d'emails (SMTP)
+- [ ] Configurer un serveur d'envoi d'emails (SMTP) : nécessaire aussi à la confirmation d'inscription
 - [x] Activer l'extension `pg_cron` avant les migrations, ou planifier `renew_commission_packs` ensuite
 - [ ] Désigner un administrateur (`profiles.is_admin = true`) : retraits et signalements
-- [ ] Conseillé : un projet Supabase séparé pour les tests (aujourd'hui « preview » utilise la production)
+- [ ] Conseillé : un projet Supabase séparé pour les tests (aujourd'hui « preview » et « production » partagent la même base)
 
 ## 4. Réseaux sociaux
 - [ ] Déclarer l'adresse de retour `worldpub://auth/verify-identity` chez chaque réseau utilisé
@@ -65,7 +73,7 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
 ## 8. Tests sur vrais téléphones (un iPhone et un Android)
 - [ ] Premier build Android de test : `npx eas-cli@latest build -p android --profile preview`
 - [ ] Premier build iPhone de test : `npx eas-cli@latest device:create` puis `build -p ios --profile preview`
-- [ ] Inscription, connexion, mot de passe oublié (vrai email)
+- [ ] Inscription avec confirmation par email, connexion, mot de passe oublié (vrai email)
 - [ ] Envoi d'une photo et d'une vidéo
-- [ ] Paiement Stripe en mode test
+- [ ] Paiement Stripe en mode test (build « preview »)
 - [ ] Carte, messages, signalement et blocage, suppression de compte, compte influenceur
