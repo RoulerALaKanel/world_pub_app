@@ -26,9 +26,11 @@ export default function RegisterScreen() {
     if (password !== confirm) return Alert.alert(tr('Erreur'), tr('Les mots de passe ne correspondent pas.'));
     if (password.length < 6) return Alert.alert(tr('Erreur'), tr('Mot de passe trop court (min. 6 caractères).'));
     setLoading(true);
-    const { error } = await signUp(email.trim(), password);
+    const cleanEmail = email.trim().toLowerCase();
+    const { error, needsConfirmation } = await signUp(cleanEmail, password);
     setLoading(false);
     if (error) Alert.alert(tr('Inscription échouée'), error.message);
+    else if (needsConfirmation) router.replace({ pathname: '/auth/check-email', params: { email: cleanEmail } });
     else router.replace('/auth/onboarding');
   };
 

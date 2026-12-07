@@ -8,6 +8,7 @@ expo-env.d.ts
 .env
 .env.*
 !.env.example
+*.local
 *.log
 *.jks
 *.p8
@@ -15,3 +16,12 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 .DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Base SQLite locale (dev)
+local-db/*.sqlite*
+
+# Claude Code (local)
+.claude/worktrees/

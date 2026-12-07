@@ -57,6 +57,11 @@ All queries go through a layered pipeline in `src/lib/`:
 
 `src/context/AuthContext.tsx` exposes `{ user, session, profile, loading, signIn, signUp, signOut, refreshProfile }`. Profile is cached with `CacheTTL.MEDIUM` and invalidated on auth state changes. Always use `useAuth()` hook — never call supabase auth directly from screens.
 
+Email confirmation is on in production: `signUp` returns `needsConfirmation` → `app/auth/check-email.tsx`
+(resend with cooldown). The email link (PKCE flow, `flowType: 'pkce'`) reopens the app on
+`worldpub://auth/confirm?code=…` → `app/auth/confirm.tsx` → `confirmEmail(code)`. `worldpub://auth/confirm`
+and `exp://**` are in the project's Redirect URLs. The local mock auto-confirms (session on sign-up).
+
 `src/context/CartContext.tsx` exposes `{ items, addItem, removeItem, clearCart, total, count }` for the marketplace cart flow.
 
 ### Commission System
@@ -153,6 +158,12 @@ negotiation, reviews, boosts, withdrawals, invoices, protected profile columns
 `20261126130000_admin_withdrawals` — profiles.is_admin, admin RPCs to pay / reject withdrawals and verify IBANs
 `20261127120000_commission_pack_subscriptions` — packs become monthly subscriptions
 `20261127130000_fees_10_percent_each_side` — 10% seller commission + 10% buyer fee, half the buyer fee kept on cancellation
+`20261129120000_restore_data_api_grants` — recent Supabase projects no longer grant table privileges to anon /
+authenticated / service_role: this restores them (RLS still filters), plus the default privileges
+`20261129130000_revoke_public_execute_internal_functions` — internal helpers (`increment_wallet`, `credit_balance`…)
+were callable by anyone through PUBLIC. A new function that must not be an RPC: `REVOKE EXECUTE … FROM PUBLIC, anon, authenticated`
+(revoking from anon / authenticated alone is not enough)
+`20261129140000_schedule_commission_pack_renewal` — enables pg_cron and schedules `renew_commission_packs()` every hour
 `20261205120000_account_deletion` — account deletion by anonymisation (`delete_account`, called by the `delete-account` edge function)
 `20261206120000_media_and_ratings` — storage limits, `profiles.average_rating` / `review_count` computed from reviews.
 Picked media must go through `uploadMedia()` (`src/lib/media.ts`): never save a device path
