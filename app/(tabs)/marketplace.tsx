@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
+  View, Alert, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput,
   FlatList, ActivityIndicator, Image, RefreshControl, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 import { supabase } from '../../src/lib/supabase';
 import { useCart } from '../../src/context/CartContext';
+import { isPurchasable } from '../../src/lib/annonces';
 import { useAppMode } from '../../src/context/AppModeContext';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { useAuth } from '../../src/context/AuthContext';
@@ -188,7 +189,7 @@ async function loadPage(page: number, niche: string): Promise<InfluencerCard[]> 
     if (svcErr) throw svcErr;
     const { data: annoncesData } = await supabase
       .from('annonces')
-      .select('id, user_id, title, category, price, price_type')
+      .select('id, user_id, title, category, price, price_type, image_url')
       .in('user_id', ids)
       .eq('status', 'active');
     const svcMap: Record<string, InfluencerService[]> = {};
@@ -341,7 +342,7 @@ function ProfileCard({ profile, colors, onPress }: {
 export default function MarketplaceScreen() {
   const blockedIds = useBlockedIds();
   const allBrands = useAllBrands();
-  const { addItem, totalCount: count } = useCart();
+  const { addItem, addToCart, isInCart, totalCount: count } = useCart();
   const { isInfluencerMode } = useAppMode();
   const { theme, isDark } = useTheme();
   const { profile } = useAuth();
@@ -524,10 +525,17 @@ export default function MarketplaceScreen() {
     return inf.display_name?.toLowerCase().includes(q) || inf.niche?.toLowerCase().includes(q);
   });
 
-  const allServices: (InfluencerService & { profile: InfluencerCard; isTop: boolean })[] = [];
+  // `forSale`: an announcement with a fixed price, the only thing checkout can charge
+  const allServices: (InfluencerService & { profile: InfluencerCard; isTop: boolean; forSale?: boolean; imageUrl?: string | null })[] = [];
   filtered.forEach((inf, idx) => {
     inf.services.forEach(svc => {
       allServices.push({ ...svc, profile: inf, isTop: idx < 3 });
+    });
+    inf.annonces.filter(isPurchasable).forEach(a => {
+      allServices.push({
+        id: a.id, influencer_id: inf.id, title: a.title, price: a.price, profile: inf, isTop: idx < 3,
+        forSale: true, imageUrl: (a as { image_url?: string | null }).image_url,
+      } as typeof allServices[0]);
     });
   });
 
@@ -535,8 +543,8 @@ export default function MarketplaceScreen() {
 
   const renderServiceCard = ({ item: svc, index }: { item: typeof allServices[0]; index: number }) => {
     const st = SERVICE_TYPES[svc.type];
-    const added = addedIds.has(svc.id);
-    const thumb = SERVICE_THUMBNAILS[svc.type];
+    const added = svc.forSale ? isInCart(svc.id) : addedIds.has(svc.id);
+    const thumb = svc.forSale ? svc.imageUrl : SERVICE_THUMBNAILS[svc.type];
     const inf = svc.profile;
     const reviews: number = (inf as any).review_count ?? 0;
     const rating = reviews > 0 ? Number((inf as any).average_rating).toFixed(1) : tr('Nouveau');
@@ -546,9 +554,9 @@ export default function MarketplaceScreen() {
     return (
       <View style={[styles.serviceCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <View style={[styles.thumbContainer, { backgroundColor: theme.surfaceSecondary }]}>
-          <Image source={{ uri: thumb }} style={styles.thumb} resizeMode="cover" />
+          {thumb ? <Image source={{ uri: thumb }} style={styles.thumb} resizeMode="cover" /> : null}
           <View style={[styles.catBadgeTopRight, { backgroundColor: theme.accent }]}>
-            <Text style={styles.catBadgeTopRightText}>{st?.label || svc.type}</Text>
+            <Text style={styles.catBadgeTopRightText}>{svc.forSale ? tr('Service') : st?.label || svc.type}</Text>
           </View>
           {isHot && (
             <View style={[styles.trendBadge, { backgroundColor: theme.badgeTrendingBg }]}>
@@ -585,10 +593,15 @@ export default function MarketplaceScreen() {
             {reviews > 0 && <Text style={[styles.reviewsText, { color: theme.textMuted }]}>({reviews})</Text>}
           </View>
           <View style={styles.priceAddRow}>
-            <Text style={[styles.priceText, { color: theme.textPrimary }]}>{tr('À partir de ')}{(svc.price / 100).toFixed(0)}€</Text>
+            <Text style={[styles.priceText, { color: theme.textPrimary }]}>{svc.forSale ? '' : tr('À partir de ')}{(svc.price / 100).toFixed(svc.forSale ? 2 : 0)}€</Text>
             <TouchableOpacity
               style={[styles.addCircle, { backgroundColor: theme.accent }, added && { backgroundColor: theme.success + '20' }]}
-              onPress={() => {
+              onPress={async () => {
+                if (svc.forSale) {
+                  if (isInCart(svc.id)) router.push('/screens/cart');
+                  else if (!(await addToCart(svc.id, inf.id))) Alert.alert(tr('Erreur'), tr('Impossible d’ajouter ce service au panier.'));
+                  return;
+                }
                 addItem({
                   service_id: svc.id, title: svc.title, price: svc.price,
                   type: svc.type, influencer_id: inf.id, influencer_name: inf.display_name,

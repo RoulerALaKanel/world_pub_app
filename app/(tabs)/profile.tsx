@@ -283,7 +283,11 @@ export default function ProfileScreen() {
 
   const saveAnnonce = async () => {
     if (!aTitle.trim() || !user) return;
-    const priceInCents = Math.round(parseFloat(aPrice || '0') * 100);
+    const priceInCents = Math.round(parseFloat((aPrice || '0').replace(',', '.')) * 100);
+    if (isInfluencer && !(priceInCents >= 100)) {
+      Alert.alert(tr('Prix requis'), tr('Indiquez un prix d’au moins 1 € pour que ce service puisse être acheté.'));
+      return;
+    }
 
     const typeParts = aTypes.map(t => t === 'autre' && aOtherText.trim() ? `autre:${aOtherText.trim()}` : t);
     const categoryParts = [...typeParts, ...aNetworks];
@@ -528,7 +532,7 @@ export default function ProfileScreen() {
           <View style={styles.annoncesSectionHeader}>
             <View style={styles.annoncesSectionLeft}>
               <Tag size={15} color={theme.accent} strokeWidth={2} />
-              <Text style={[styles.annoncesSectionTitle, { color: theme.textPrimary }]}>{tr('Mes annonces')}</Text>
+              <Text style={[styles.annoncesSectionTitle, { color: theme.textPrimary }]}>{isInfluencer ? tr('Mes services à vendre') : tr('Mes annonces')}</Text>
               <View style={[styles.annoncesCountBadge, { backgroundColor: theme.accent + '20' }]}>
                 <Text style={[styles.annoncesCountText, { color: theme.accent }]}>{activeAnnoncesCount}</Text>
               </View>
@@ -544,7 +548,7 @@ export default function ProfileScreen() {
           ) : annonces.length === 0 ? (
             <TouchableOpacity style={[styles.annoncesEmpty, { backgroundColor: theme.surface, borderColor: theme.border }]} onPress={openCreateAnnonce} activeOpacity={0.8}>
               <Plus size={20} color={theme.textMuted} strokeWidth={1.5} />
-              <Text style={[styles.annoncesEmptyText, { color: theme.textMuted }]}>{tr('Créez votre première annonce')}</Text>
+              <Text style={[styles.annoncesEmptyText, { color: theme.textMuted }]}>{isInfluencer ? tr('Ajoutez votre premier service à vendre') : tr('Créez votre première annonce')}</Text>
             </TouchableOpacity>
           ) : (
             annonces.map(a => (
@@ -716,7 +720,7 @@ export default function ProfileScreen() {
               <X size={22} color={theme.textSecondary} strokeWidth={2} />
             </TouchableOpacity>
             <Text style={[styles.modalTitle, { color: theme.textPrimary }]}>
-              {editingAnnonce ? tr('Modifier') : tr('Nouvelle annonce')}
+              {editingAnnonce ? tr('Modifier') : isInfluencer ? tr('Nouveau service') : tr('Nouvelle annonce')}
             </Text>
             <TouchableOpacity
               onPress={saveAnnonce}

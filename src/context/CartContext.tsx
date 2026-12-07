@@ -44,7 +44,8 @@ interface CartContextType {
   annonceItems: CartAnnonceItem[];
   annonceCount: number;
   annonceLoading: boolean;
-  addToCart: (annonceId: string, sellerId: string) => Promise<void>;
+  /** Resolves false when the item could not be saved */
+  addToCart: (annonceId: string, sellerId: string) => Promise<boolean>;
   removeFromCart: (cartItemId: string) => Promise<void>;
   isInCart: (annonceId: string) => boolean;
   clearAnnonceCart: () => Promise<void>;
@@ -107,15 +108,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => { reloadCart(); }, [reloadCart]);
 
   const addToCart = async (annonceId: string, sellerId: string) => {
-    if (!user) return;
+    if (!user) return false;
     try {
-      await supabase.from('cart_items').upsert(
+      const { error } = await supabase.from('cart_items').upsert(
         { buyer_id: user.id, annonce_id: annonceId, seller_id: sellerId },
         { onConflict: 'buyer_id,annonce_id' }
       );
+      if (error) throw error;
       await reloadCart();
+      return true;
     } catch (err) {
       logger.captureError('cart_add', err);
+      return false;
     }
   };
 

@@ -9,6 +9,11 @@ dans un terminal, Supabase ou EAS.
 - [x] `package-lock.json` rétabli et vérifié avec `npm ci`
 - [x] Travail commité et poussé sur `feat/preparation-publication`
 - [x] Branche `worktree-supabase-deploy-fix` fusionnée (nouveau projet Supabase, confirmation d'email)
+- [x] Connexion sans profil renvoyée vers l'accueil ; tous les inscrits listés (« Découvrir les influenceurs / marques ») ;
+      vérification sociale masquée tant qu'elle n'est pas configurée
+- [x] Achat des services d'un influenceur (« Mes services à vendre ») : bouton « Ajouter au panier » sur le profil,
+      l'accueil et l'exploration. Testé en local jusqu'à la commande
+- [ ] Commiter et pousser la carte MapLibre et l'achat des services (fait sur le PC, pas encore commité)
 
 ## 1. Comptes et accès
 - [ ] Compte Apple Developer (99 $/an)
@@ -16,15 +21,16 @@ dans un terminal, Supabase ou EAS.
 - [x] Compte Expo ayant accès au projet EAS `28fa1eab-0872-4b73-822a-4b4039ddbff6` (référencé dans `app.json`),
       connecté sur le PC : `npx eas-cli@latest login`
       (compte `rouleralakanel`, projet `@rouleralakanels-team/world-pub`, offre gratuite)
+- [ ] Acheter un nom de domaine : l'app affiche des adresses `@worldpub.app` que nous ne possédons pas.
+      Nécessaire aux emails, aux pages publiques et au site web
 - [x] Node.js installé sur le PC
 - [x] Accès au projet Supabase et au compte Stripe
 
 ## 2. Clés à créer (à saisir dans EAS, environnements preview et production)
 - [x] `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` : clé publiable de test (preview) et de production (production)
-- [ ] `GOOGLE_MAPS_ANDROID_API_KEY` : clé « Maps SDK for Android », restreinte à `app.worldpub.mobile`.
-      Sans elle, la carte est désactivée sur Android
-- [ ] Ajout des variables : `npx eas-cli@latest env:set` (Stripe fait, reste Google Maps,
-      reporté : un compte de facturation Google est en général demandé)
+- [x] Ajout des variables : `npx eas-cli@latest env:set`
+- [x] Carte : plus de clé Google Maps. MapLibre + OpenFreeMap (sans compte ni clé), à vérifier sur téléphone
+- [ ] Relire les conditions d'utilisation d'OpenFreeMap (service fourni sans garantie) avant publication
 
 ## 3. Supabase
 Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszubhbsoqcojm` n'existe plus.
@@ -36,8 +42,10 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
       - [x] `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY` enregistrés
       - [ ] `APP_ORIGINS` (adresse du site web)
       - [ ] Identifiants des réseaux sociaux
-- [ ] Vérifier le mode Stripe : `STRIPE_SECRET_KEY` (`sk_test_` pendant les tests) et
+- [x] Vérifier le mode Stripe : `STRIPE_SECRET_KEY` (`sk_test_` pendant les tests) et
       `STRIPE_WEBHOOK_SECRET` doivent être du même mode que la clé publiable du build
+      (mode test, webhook `world-pub-supabase-test` créé le 7 décembre)
+- [ ] Avant la mise en vente : créer le webhook de production et remettre les secrets `sk_live_` / `whsec_`
 - [x] Modèle d'email « Reset password » : ajouter `{{ .Token }}` (sinon le mot de passe oublié ne marche pas)
 - [x] Configurer un serveur d'envoi d'emails (SMTP) : nécessaire aussi à la confirmation d'inscription
       (Gmail `worldpub.contact`, provisoire : passer à un domaine avant publication. Envoi vérifié le 7 décembre)
@@ -58,6 +66,8 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
 - [ ] Notifications push : le module est configuré mais aucun code de l'app ne l'utilise. Les développer ou le retirer
 - [ ] Apple Pay / Google Pay : créer l'identifiant marchand `merchant.app.worldpub` ou retirer l'option
 - [ ] Images de banque d'images sur les cartes de service : les garder ou les remplacer
+- [ ] Anciens « services » (`influencer_services`) et offres flash : aucun écran ne permet de créer les premiers ni
+      d'ouvrir les secondes. Les brancher ou les retirer
 - [ ] Ouvrir une pull request vers `main`
 
 ## 6. Juridique
@@ -74,10 +84,18 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
 - [ ] Comptes Google Play personnels récents : un test fermé peut être exigé avant publication (à vérifier)
 
 ## 8. Tests sur vrais téléphones (un iPhone et un Android)
+Comptes de test sur la base : un influenceur (administrateur) et une marque.
 - [x] Premier build Android de test : `npx eas-cli@latest build -p android --profile preview`
+- [ ] Deuxième build Android (corrections et carte MapLibre) : lancé le 7 décembre, en file d'attente
+      (`b8e5dfa2-09e6-4eb6-861f-8fe52c3027d3`), à installer par-dessus l'ancien
 - [ ] Premier build iPhone de test : `npx eas-cli@latest device:create` puis `build -p ios --profile preview`
 - [ ] Inscription avec confirmation par email, connexion, mot de passe oublié (vrai email)
       (inscription et connexion réussies sur Android le 7 décembre ; reste le mot de passe oublié et l'iPhone)
 - [ ] Envoi d'une photo et d'une vidéo
-- [ ] Paiement Stripe en mode test (build « preview »)
-- [ ] Carte, messages, signalement et blocage, suppression de compte, compte influenceur
+- [x] Paiement Stripe en mode test (build « preview ») : 10 € crédités à la marque sur Android le 7 décembre
+- [ ] Carte : affichage clair et sombre, marqueurs, fiche vers le profil, recentrage, mention des sources
+      (la ville du profil doit être reconnue). Vérifier aussi la carte sur le web
+- [ ] Listes « Découvrir les influenceurs / marques »
+- [ ] Messages, signalement et blocage (puis traitement dans l'administration)
+- [ ] Suppression de compte (avec un compte jetable)
+- [ ] Commande complète avec les deux comptes (build suivant) : achat, acceptation, livraison, validation

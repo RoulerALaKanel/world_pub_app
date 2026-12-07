@@ -62,7 +62,9 @@ Email confirmation is on in production: `signUp` returns `needsConfirmation` →
 `worldpub://auth/confirm?code=…` → `app/auth/confirm.tsx` → `confirmEmail(code)`. `worldpub://auth/confirm`
 and `exp://**` are in the project's Redirect URLs. The local mock auto-confirms (session on sign-up).
 
-`src/context/CartContext.tsx` exposes `{ items, addItem, removeItem, clearCart, total, count }` for the marketplace cart flow.
+`src/context/CartContext.tsx`: what can actually be bought is an influencer's `annonces` row with a fixed price
+(`isPurchasable`, `src/lib/annonces.ts`) — `addToCart` writes `cart_items`, and `checkout_cart` only reads that.
+`addItem` / `items` (in-memory, `influencer_services`) never reach checkout.
 
 ### Commission System
 
@@ -112,7 +114,8 @@ RPCs in `20261126130000_admin_withdrawals.sql`).
 - `app/screens/*.tsx` that also exist in `app/(tabs)/` are one-line re-exports: edit the `(tabs)` file.
 - Map on web: mapcn (`components/ui/map.tsx`, MapLibre GL, added from the shadcn registry `@mapcn/map`),
   wrapped by `components/WebMap.web.tsx`; native resolves the empty `components/WebMap.tsx` and uses
-  react-native-maps. Profiles are placed from their text city via `src/data/frCities.ts`
+  `components/NativeMap.tsx` (`@maplibre/maplibre-react-native`, needs a native build, not in Expo Go).
+  Both use the OpenFreeMap basemaps of `src/lib/mapStyles.ts` (no API key; keep the attribution visible). Profiles are placed from their text city via `src/data/frCities.ts`
   (`useMapProfiles`). `babel.config.js` enables `unstable_transformImportMeta` for maplibre-gl v6.
 
 ### Internationalisation (FR / EN)
@@ -185,8 +188,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY
 
 These are read in `src/lib/supabase.ts` (`EXPO_PUBLIC_LOCAL_SUPABASE_URL` overrides them for the local mock).
 For edge functions, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` are auto-populated; secrets to set:
-Native builds also need `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` and `GOOGLE_MAPS_ANDROID_API_KEY`
-(read by `app.config.js`) in the EAS environments. The deep link scheme is `worldpub`.
+Native builds also need `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` in the EAS environments. The deep link scheme is `worldpub`.
 
 `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_ORIGINS`, `ANTHROPIC_API_KEY`, and per social network
 `*_CLIENT_ID` / `*_CLIENT_SECRET` (see `supabase/functions/verify-social/index.ts`). Never put a secret in an

@@ -1315,6 +1315,14 @@ const EN: Record<string, string> = {
   "Découvrir les influenceurs": "Discover influencers",
   "Découvrir les marques": "Discover brands",
   "La vérification par réseau social n’est pas encore disponible.": "Social network verification is not available yet.",
+  "Ajouter au panier": "Add to cart",
+  "Ajoutez votre premier service à vendre": "Add your first service for sale",
+  "Impossible d’ajouter ce service au panier.": "Could not add this service to the cart.",
+  "Indiquez un prix d’au moins 1 € pour que ce service puisse être acheté.": "Enter a price of at least €1 so this service can be bought.",
+  "Mes services à vendre": "My services for sale",
+  "Nouveau service": "New service",
+  "Prix requis": "Price required",
+  "Voir le panier": "View cart",
 };
 
 export default EN;

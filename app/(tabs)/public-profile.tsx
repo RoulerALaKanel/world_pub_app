@@ -18,6 +18,8 @@ import { cachedQuery } from '../../src/lib/apiClient';
 import { computeTotalFollowers, formatFollowers } from '../../src/utils/platformConfig';
 import { CacheTTL } from '../../src/lib/cache';
 import { InfluencerService } from '../../src/lib/database.types';
+import type { SellerAnnonce } from '../../src/lib/annonces';
+import { ServiceForSale } from '../../src/components/ServiceForSale';
 import { canMessageUser, getOrCreateConversation } from '../../src/lib/messaging';
 import { useTransactionsWith } from '../../src/hooks/useTransactionsWith';
 import { BrandName } from '../../src/components/BrandName';
@@ -100,6 +102,7 @@ export default function PublicProfileScreen() {
 
   const [user, setUser] = useState<DisplayUser | null>(null);
   const [services, setServices] = useState<InfluencerService[]>([]);
+  const [annonces, setAnnonces] = useState<SellerAnnonce[]>([]);
   const [reviews, setReviews] = useState<any[]>([]);
   const [loadingDb, setLoadingDb] = useState(true);
   const [activeTab, setActiveTab] = useState(0);
@@ -113,7 +116,7 @@ export default function PublicProfileScreen() {
     if (!id) { setLoadingDb(false); return; }
     (async () => {
       try {
-        const [profileData, servicesData, reviewsData] = await Promise.all([
+        const [profileData, servicesData, reviewsData, annoncesData] = await Promise.all([
           cachedQuery(
             async () => {
               const { data, error } = await supabase
@@ -139,10 +142,18 @@ export default function PublicProfileScreen() {
             .order('created_at', { ascending: false })
             .limit(10)
             .then(({ data }) => data || []),
+          supabase
+            .from('annonces')
+            .select('id, user_id, title, description, price, price_type, image_url')
+            .eq('user_id', id)
+            .eq('status', 'active')
+            .order('created_at', { ascending: false })
+            .then(({ data }) => (data || []) as SellerAnnonce[]),
         ]);
         setUser(dbProfileToDisplay(profileData));
         setServices(servicesData);
         setReviews(reviewsData);
+        setAnnonces(annoncesData);
       } catch {
         setUser(null);
       } finally {
@@ -211,10 +222,13 @@ export default function PublicProfileScreen() {
 
   const displayBio = shouldMask ? maskContactInfo(bio) : bio;
 
+  // Only influencers sell: a brand's announcements are requests
+  const forSale = user.role === 'influencer' ? annonces : [];
+
   const stats = [
     { label: tr('Abonnés'), value: user.followers || '0' },
     { label: tr('Note'), value: user.reviews_count > 0 ? `${user.rating.toFixed(1)}★` : '–' },
-    { label: tr('Services'), value: String(services.length) },
+    { label: tr('Services'), value: String(services.length + forSale.length) },
   ];
 
   return (
@@ -419,7 +433,12 @@ export default function PublicProfileScreen() {
         </View>
 
         {/* Tab: Services */}
-        {activeTab === 0 && (
+        {activeTab === 0 && forSale.length > 0 && (
+          <View style={{ gap: Space.md, padding: Space.md }}>
+            {forSale.map(a => <ServiceForSale key={a.id} annonce={a} canBuy={!isOwnProfile && !isBlocked} />)}
+          </View>
+        )}
+        {activeTab === 0 && (forSale.length === 0 || services.length > 0) && (
           services.length > 0 ? (
             <View style={styles.gridWrap}>
               {services.map(svc => (
