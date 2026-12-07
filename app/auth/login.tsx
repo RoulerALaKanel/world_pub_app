@@ -72,16 +72,20 @@ export default function LoginScreen() {
         return;
       }
 
-      const { data: profileData } = await supabase
+      const { data: profileData, error: profileError } = await supabase
         .from('profiles')
-        .select('role, is_identity_verified')
+        .select('role, is_identity_verified, onboarding_completed')
         .eq('id', data.user.id)
         .maybeSingle();
 
       const skipVerification =
         profileData?.role === 'merchant' || profileData?.role === 'client';
 
-      if (skipVerification) {
+      // No profile yet (first sign-in after the email confirmation): onboarding creates it.
+      // On a read error, keep the previous routing rather than redoing onboarding.
+      if (!profileError && !profileData?.onboarding_completed) {
+        router.replace('/auth/onboarding');
+      } else if (skipVerification) {
         router.replace('/(tabs)');
       } else if (!profileData?.is_identity_verified) {
         router.push('/auth/verify-identity' as any);
