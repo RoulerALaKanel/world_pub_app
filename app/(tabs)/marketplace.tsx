@@ -25,6 +25,7 @@ import {
 import { Search, ShoppingCart, Bell, Check, Plus, Star, Zap, TrendingUp, Palette, Code as Code2, Megaphone, Video, FileText, ChartBar as BarChart2, Camera, Cpu, Package } from 'lucide-react-native';
 import { SEED_INFLUENCERS, SEED_SERVICES } from '../../src/data/seedData';
 import { SHOW_DEMO_DATA, demo } from '../../src/lib/demoData';
+import { useAllBrands } from '../../src/hooks/useAllBrands';
 import { ModeSwitcher } from '../../components/ModeSwitcher';
 
 import { Avatar } from '../../src/components/Avatar';
@@ -339,6 +340,7 @@ function ProfileCard({ profile, colors, onPress }: {
 
 export default function MarketplaceScreen() {
   const blockedIds = useBlockedIds();
+  const allBrands = useAllBrands();
   const { addItem, totalCount: count } = useCart();
   const { isInfluencerMode } = useAppMode();
   const { theme, isDark } = useTheme();
@@ -510,6 +512,11 @@ export default function MarketplaceScreen() {
     };
   };
 
+  const shownBrands = allBrands
+    .map(maskBrandProfile)
+    .filter(b => !blockedIds.has(b.id) &&
+      (!searchQuery || `${b.display_name ?? ''} ${b.niche ?? ''}`.toLowerCase().includes(searchQuery.toLowerCase())));
+
   const filtered = influencers.filter(inf => {
     if (blockedIds.has(inf.id)) return false;
     if (!searchQuery) return true;
@@ -665,6 +672,25 @@ export default function MarketplaceScreen() {
         );
       })}
 
+      {/* Tous les inscrits, y compris sans service, catégorie ni mise en avant */}
+      {filtered.length > 0 && (
+        <View style={styles.catSection}>
+          <View style={styles.catSectionHeader}>
+            <Text style={[styles.catSectionTitle, { color: theme.textPrimary }]}>{tr('Découvrir les influenceurs')}</Text>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catScrollContent}>
+            {filtered.map(p => (
+              <ProfileCard
+                key={p.id}
+                profile={p}
+                colors={colors}
+                onPress={() => router.push({ pathname: '/screens/public-profile', params: { id: p.id } } as any)}
+              />
+            ))}
+          </ScrollView>
+        </View>
+      )}
+
       <View style={styles.gridSectionHeader}>
         <TrendingUp size={16} color={theme.accent} strokeWidth={2} />
         <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>{tr('Services tendance')}</Text>
@@ -784,6 +810,23 @@ export default function MarketplaceScreen() {
               </View>
             );
           })}
+          {shownBrands.length > 0 && (
+            <View style={styles.catSection}>
+              <View style={styles.catSectionHeader}>
+                <Text style={[styles.catSectionTitle, { color: theme.textPrimary }]}>{tr('Découvrir les marques')}</Text>
+              </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catScrollContent}>
+                {shownBrands.map(b => (
+                  <ProfileCard
+                    key={b.id}
+                    profile={b}
+                    colors={colors}
+                    onPress={() => router.push({ pathname: '/screens/public-profile', params: { id: b.id } } as any)}
+                  />
+                ))}
+              </ScrollView>
+            </View>
+          )}
           <View style={{ height: 100 }} />
         </ScrollView>
       )}

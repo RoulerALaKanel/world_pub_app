@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useAuth } from '../../src/context/AuthContext';
 import { supabase } from '../../src/lib/supabase';
 import { useSkipVerificationForRole } from '../../src/hooks/useSkipVerificationForRole'; // CLIENT_BYPASS:
+import { HAS_SOCIAL_VERIFICATION } from '../../src/lib/socialPlatforms';
 import { NICHES_INFLUENCER, NICHES_MERCHANT, OBJECTIVES_INFLUENCER, OBJECTIVES_MERCHANT, UserRole } from '../../src/lib/database.types';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { Radius } from '../../src/lib/theme';
@@ -77,7 +78,7 @@ export default function OnboardingScreen() {
     if (error) { Alert.alert(tr('Erreur'), error.message); return; }
     await refreshProfile();
 
-    if (shouldSkipVerification) {
+    if (shouldSkipVerification || !HAS_SOCIAL_VERIFICATION) {
       router.replace('/(tabs)'); // CLIENT_BYPASS: les clients passent directement à l'app
     } else {
       router.replace('/auth/verify-identity');

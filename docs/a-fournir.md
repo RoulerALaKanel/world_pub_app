@@ -42,11 +42,13 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
 - [x] Configurer un serveur d'envoi d'emails (SMTP) : nécessaire aussi à la confirmation d'inscription
       (Gmail `worldpub.contact`, provisoire : passer à un domaine avant publication. Envoi vérifié le 7 décembre)
 - [x] Activer l'extension `pg_cron` avant les migrations, ou planifier `renew_commission_packs` ensuite
-- [ ] Désigner un administrateur (`profiles.is_admin = true`) : retraits et signalements
+- [x] Désigner un administrateur (`profiles.is_admin = true`) : retraits et signalements
 - [ ] Conseillé : un projet Supabase séparé pour les tests (aujourd'hui « preview » et « production » partagent la même base)
 
 ## 4. Réseaux sociaux
 - [ ] Déclarer l'adresse de retour `worldpub://auth/verify-identity` chez chaque réseau utilisé
+- [ ] Ajouter aussi les identifiants publics dans EAS (`EXPO_PUBLIC_INSTAGRAM_CLIENT_ID`, `_TIKTOK_`,
+      `_GOOGLE_`, `_TWITCH_`, `_SNAPCHAT_`). Sans eux, la vérification d'identité affiche « pas encore disponible »
 
 ## 5. Décisions à prendre
 - [ ] Icône : garder l'icône provisoire « WP » ou fournir un logo carré 1024×1024

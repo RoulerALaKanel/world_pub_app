@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 
 
 import { tr } from '../../src/i18n/tr';
+import { HAS_SOCIAL_VERIFICATION, SOCIAL_CLIENT_IDS, isPlatformConfigured } from '../../src/lib/socialPlatforms';
 type Platform = 'instagram' | 'tiktok' | 'youtube' | 'twitch' | 'snapchat';
 type VerifyState = 'idle' | 'loading' | 'success' | 'error';
 
@@ -52,21 +53,8 @@ function PlatformIcon({ platform, size, color }: { platform: Platform; size: num
 // AUTH: Build OAuth authorization URL for each platform.
 // Only the public client id lives in the app; the code returned by the
 // platform is exchanged server-side by supabase/functions/verify-social.
-const CLIENT_IDS: Record<Platform, string | undefined> = {
-  instagram: process.env.EXPO_PUBLIC_INSTAGRAM_CLIENT_ID,
-  tiktok:    process.env.EXPO_PUBLIC_TIKTOK_CLIENT_ID,
-  youtube:   process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID,
-  twitch:    process.env.EXPO_PUBLIC_TWITCH_CLIENT_ID,
-  snapchat:  process.env.EXPO_PUBLIC_SNAPCHAT_CLIENT_ID,
-};
-
-const isConfigured = (platform: Platform) => {
-  const id = CLIENT_IDS[platform];
-  return !!id && !id.startsWith('your_') && id !== '__placeholder__';
-};
-
 function buildAuthUrl(platform: Platform, redirectUri: string, state: string): string {
-  const clientId = encodeURIComponent(CLIENT_IDS[platform] ?? '');
+  const clientId = encodeURIComponent(SOCIAL_CLIENT_IDS[platform] ?? '');
   const redirect = encodeURIComponent(redirectUri);
   switch (platform) {
     case 'instagram': // Instagram API with Instagram Login (Basic Display was shut down in Dec 2024)
@@ -137,7 +125,7 @@ export default function VerifyIdentityScreen() {
   };
 
   const launchOAuth = async (platform: Platform, isRetry = false) => {
-    if (!isConfigured(platform)) {
+    if (!isPlatformConfigured(platform)) {
       setState('error');
       setErrorMsg(tr('La vérification par ce réseau n’est pas encore disponible. Choisis-en un autre ou réessaie plus tard.'));
       return;
@@ -262,8 +250,13 @@ export default function VerifyIdentityScreen() {
           </View>
         )}
 
+        {!HAS_SOCIAL_VERIFICATION && (
+          <Text style={[styles.privacyNote, { color: theme.textSecondary }]}>
+            {tr('La vérification par réseau social n’est pas encore disponible.')}</Text>
+        )}
+
         <View style={styles.platformList}>
-          {PLATFORMS.map((platform) => {
+          {PLATFORMS.filter((p) => isPlatformConfigured(p.id)).map((platform) => {
             const isLoading = state === 'loading' && activePlatform === platform.id;
             return (
               <TouchableOpacity

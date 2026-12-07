@@ -1312,6 +1312,9 @@ const EN: Record<string, string> = {
   "Vous avez bloqué cet utilisateur.": "You have blocked this user.",
   "Statut invalide": "Invalid status",
   "Signalement introuvable ou déjà traité": "Report not found or already handled",
+  "Découvrir les influenceurs": "Discover influencers",
+  "Découvrir les marques": "Discover brands",
+  "La vérification par réseau social n’est pas encore disponible.": "Social network verification is not available yet.",
 };
 
 export default EN;

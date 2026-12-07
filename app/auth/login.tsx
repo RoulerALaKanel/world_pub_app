@@ -14,6 +14,7 @@ import { Radius } from '../../src/lib/theme';
 import { ChevronLeft, Mail, Lock } from 'lucide-react-native';
 
 import { tr } from '../../src/i18n/tr';
+import { HAS_SOCIAL_VERIFICATION } from '../../src/lib/socialPlatforms';
 function localizeAuthError(message: string): string {
   if (
     message.includes('Invalid login credentials') ||
@@ -85,7 +86,7 @@ export default function LoginScreen() {
       // On a read error, keep the previous routing rather than redoing onboarding.
       if (!profileError && !profileData?.onboarding_completed) {
         router.replace('/auth/onboarding');
-      } else if (skipVerification) {
+      } else if (skipVerification || !HAS_SOCIAL_VERIFICATION) {
         router.replace('/(tabs)');
       } else if (!profileData?.is_identity_verified) {
         router.push('/auth/verify-identity' as any);
