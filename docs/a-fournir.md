@@ -12,26 +12,27 @@ dans un terminal, Supabase ou EAS.
 ## 1. Comptes et accès
 - [ ] Compte Apple Developer (99 $/an)
 - [ ] Compte Google Play Console (25 $ une fois)
-- [ ] Compte Expo ayant accès au projet EAS `e26d6602-3b25-4961-a09d-7d0f200a3c4e` (référencé dans `app.json`),
+- [x] Compte Expo ayant accès au projet EAS `28fa1eab-0872-4b73-822a-4b4039ddbff6` (référencé dans `app.json`),
       connecté sur le PC : `npx eas-cli@latest login`
 - [x] Node.js installé sur le PC
-- [ ] Accès au projet Supabase et au compte Stripe
+- [x] Accès au projet Supabase et au compte Stripe
 
 ## 2. Clés à créer (à saisir dans EAS, environnements preview et production)
-- [ ] `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` : clé publiable de test (preview) et de production (production)
+- [x] `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` : clé publiable de test (preview) et de production (production)
 - [ ] `GOOGLE_MAPS_ANDROID_API_KEY` : clé « Maps SDK for Android », restreinte à `app.worldpub.mobile`.
       Sans elle, la carte est désactivée sur Android
-- [ ] Ajout des variables : `npx eas-cli@latest env:create`
+- [ ] Ajout des variables : `npx eas-cli@latest env:set`
 
 ## 3. Supabase
-- [ ] Appliquer les migrations : `supabase db push`
-- [ ] Déployer les fonctions : `supabase functions deploy delete-account` et
+Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszubhbsoqcojm` n'existe plus.
+- [x] Appliquer les migrations : `supabase db push`
+- [x] Déployer les fonctions : `supabase functions deploy delete-account` et
       `supabase functions deploy stripe-webhook --no-verify-jwt` (puis vérifier les autres fonctions)
 - [ ] Secrets : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_ORIGINS`, `ANTHROPIC_API_KEY`,
       identifiants des réseaux sociaux (`*_CLIENT_ID` / `*_CLIENT_SECRET`)
 - [ ] Modèle d'email « Reset password » : ajouter `{{ .Token }}` (sinon le mot de passe oublié ne marche pas)
 - [ ] Configurer un serveur d'envoi d'emails (SMTP)
-- [ ] Activer l'extension `pg_cron` avant les migrations, ou planifier `renew_commission_packs` ensuite
+- [x] Activer l'extension `pg_cron` avant les migrations, ou planifier `renew_commission_packs` ensuite
 - [ ] Désigner un administrateur (`profiles.is_admin = true`) : retraits et signalements
 - [ ] Conseillé : un projet Supabase séparé pour les tests (aujourd'hui « preview » utilise la production)
 

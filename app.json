@@ -2,6 +2,7 @@
   "expo": {
     "name": "World Pub",
     "slug": "world-pub",
+    "owner": "rouleralakanels-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -112,7 +113,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": "e26d6602-3b25-4961-a09d-7d0f200a3c4e"
+        "projectId": "28fa1eab-0872-4b73-822a-4b4039ddbff6"
       }
     }
   }
