@@ -13,7 +13,7 @@ dans un terminal, Supabase ou EAS.
       vérification sociale masquée tant qu'elle n'est pas configurée
 - [x] Achat des services d'un influenceur (« Mes services à vendre ») : bouton « Ajouter au panier » sur le profil,
       l'accueil et l'exploration. Testé en local jusqu'à la commande
-- [ ] Commiter et pousser la carte MapLibre et l'achat des services (fait sur le PC, pas encore commité)
+- [x] Carte MapLibre et achat des services commités et poussés
 
 ## 1. Comptes et accès
 - [ ] Compte Apple Developer (99 $/an)
