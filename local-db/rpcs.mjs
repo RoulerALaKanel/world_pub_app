@@ -476,7 +476,7 @@ export function createRpcs({ store, insertRow, now, nextCounter }) {
       }
       const personal = store.all('user_personal_data').find((d) => d.user_id === p_user_id) ?? null;
       insertRow('deleted_accounts', { id: p_user_id, user_id: p_user_id, forfeited_amount: balance,
-        identity: { ...party, siret: p.siret ?? null, personal_data: personal }, deleted_at: now() });
+        identity: { ...party, siret: store.get('profile_private', p_user_id)?.siret ?? null, personal_data: personal }, deleted_at: now() });
 
       updateWallet(p_user_id, () => ({ balance: 0, active_pack_id: null, pack_expires_at: null, pack_auto_renew: false }));
       for (const r of store.all('referrals')) {
@@ -487,6 +487,7 @@ export function createRpcs({ store, insertRow, now, nextCounter }) {
         .forEach((r) => store.del(table, r.id));
       ['user_personal_data', 'identity_verifications', 'ai_sessions', 'notifications', 'app_logs', 'flash_offer_saves']
         .forEach((t) => purge(t, 'user_id'));
+      purge('profile_private', 'user_id');
       purge('cart_items', 'buyer_id', 'seller_id');
       purge('user_blocks', 'blocker_id', 'blocked_id');
       purge('influencer_services', 'influencer_id');

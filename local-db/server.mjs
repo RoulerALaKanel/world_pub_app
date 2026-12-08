@@ -433,6 +433,14 @@ const PROTECTED_COLUMNS = {
 const withLocation = (row) => ({ ...row, location: row.show_location === false ? '' : (row.location_display ?? '').trim() });
 const setsCity = (o) => 'location_display' in o || 'show_location' in o;
 
+// Mirror of the trigger in 20261208120000_private_siret.sql
+const storeSiret = (row, previous) => {
+  if (row.siret) store.put('profile_private', { id: row.id, user_id: row.id, siret: row.siret });
+  else if (previous && row.account_type !== previous.account_type && row.account_type !== 'professional'
+    && store.get('profile_private', row.id)) store.del('profile_private', row.id);
+  return { ...row, siret: null };
+};
+
 function pgError(res, status, code, message, details = null) {
   send(res, status, { code, message, details, hint: null });
 }
@@ -521,11 +529,13 @@ function handleRest(req, res, url, body) {
         if (match) {
           if (ignore) continue;
           const merged = { ...match, ...item, id: match.id, updated_at: now() };
-          written.push(store.put(table, table === 'profiles' && setsCity(item) ? withLocation(merged) : merged));
+          const kept = table === 'profiles' ? storeSiret(merged, match) : merged;
+          written.push(store.put(table, table === 'profiles' && setsCity(item) ? withLocation(kept) : kept));
           continue;
         }
       }
-      written.push(insertRow(table, table === 'profiles' && item.location_display != null ? withLocation(item) : item));
+      const row = insertRow(table, table === 'profiles' && item.location_display != null ? withLocation(item) : item);
+      written.push(table === 'profiles' ? store.put(table, storeSiret(row)) : row);
     }
     if (!returnRep) { res.writeHead(201, CORS); return res.end(); }
     return finish(written, 201);
@@ -535,7 +545,8 @@ function handleRest(req, res, url, body) {
     const rows = applyFilters(store.all(table), params);
     const updated = rows.map((r) => {
       const merged = { ...r, ...body, id: r.id, updated_at: body.updated_at ?? now() };
-      return store.put(table, table === 'profiles' && setsCity(body) ? withLocation(merged) : merged);
+      const kept = table === 'profiles' ? storeSiret(merged, r) : merged;
+      return store.put(table, table === 'profiles' && setsCity(body) ? withLocation(kept) : kept);
     });
     if (!returnRep) { res.writeHead(204, CORS); return res.end(); }
     return finish(updated);

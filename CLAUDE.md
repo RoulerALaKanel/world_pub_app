@@ -180,6 +180,8 @@ needs a shared order. Permissive policies are OR'ed: drop the old one when addin
 `20261207150000_realtime_tables` — a table listened to with `postgres_changes` must be in the `supabase_realtime` publication
 `20261207160000_profile_city` — screens write the city to `profiles.location_display`; a trigger copies it to `location`
 (read by the map, lists and invoices), empty when `show_location` is off
+`20261208120000_private_siret` — `profiles` is readable by every signed-in user, so private data does not belong there:
+the SIRET written to `profiles.siret` is moved by a trigger to `profile_private` (owner read only)
 
 All tables use RLS. Always `enable row level security` and add explicit policies for any new table — never use `USING (true)`.
 
