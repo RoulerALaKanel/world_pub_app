@@ -111,7 +111,7 @@ Comptes de test sur la base : un influenceur (administrateur) et une marque.
 - [x] Carte (Android, 7 décembre) : affichage clair et sombre, marqueurs, fiche vers le profil, recentrage, mention des sources
       (la ville du profil doit être reconnue ; carte web vérifiée en local)
 - [ ] Listes « Découvrir les influenceurs / marques »
-- [ ] Messages en direct entre les deux comptes (temps réel activé le 7 décembre, à confirmer)
-- [ ] Signalement et blocage (puis traitement dans l'administration)
+- [x] Messages en direct entre les deux comptes (Android et web, 8 décembre)
+- [x] Signalement et blocage, puis traitement dans l'administration (Android, 8 décembre)
 - [ ] Suppression de compte (avec un compte jetable)
 - [x] Commande complète avec les deux comptes : achat, acceptation, livraison, validation, facture (7 décembre)
