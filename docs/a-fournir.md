@@ -110,8 +110,8 @@ Comptes de test sur la base : un influenceur (administrateur) et une marque.
 - [x] Paiement Stripe en mode test (build « preview ») : 10 € crédités à la marque sur Android le 7 décembre
 - [x] Carte (Android, 7 décembre) : affichage clair et sombre, marqueurs, fiche vers le profil, recentrage, mention des sources
       (la ville du profil doit être reconnue ; carte web vérifiée en local)
-- [ ] Listes « Découvrir les influenceurs / marques »
+- [x] Listes « Découvrir les influenceurs / marques » (Android, 8 décembre)
 - [x] Messages en direct entre les deux comptes (Android et web, 8 décembre)
 - [x] Signalement et blocage, puis traitement dans l'administration (Android, 8 décembre)
-- [ ] Suppression de compte (avec un compte jetable)
+- [x] Suppression de compte avec un compte jetable (Android, 8 décembre)
 - [x] Commande complète avec les deux comptes : achat, acceptation, livraison, validation, facture (7 décembre)
