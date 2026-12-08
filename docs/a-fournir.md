@@ -1,6 +1,6 @@
 # World Pub — ce qu'il faut pour publier sur iOS et Android
 
-Mise à jour du 7 décembre 2026. Détail et suivi : `docs/rapport-publication.html`.
+Mise à jour du 8 décembre 2026. Détail et suivi : `docs/rapport-publication.html`.
 
 Les mots de passe et clés secrètes ne doivent pas être envoyés par message : ils se saisissent directement
 dans un terminal, Supabase ou EAS.
@@ -14,6 +14,9 @@ dans un terminal, Supabase ou EAS.
 - [x] Achat des services d'un influenceur (« Mes services à vendre ») : bouton « Ajouter au panier » sur le profil,
       l'accueil et l'exploration. Testé en local jusqu'à la commande
 - [x] Carte MapLibre et achat des services commités et poussés
+- [x] Tests complets avant production (7 décembre) : failles d'accès, publication des services, temps réel et
+      ville sur la carte corrigés, commités et poussés
+- [x] Contenus à la une : ajout réparé, visibles sur le profil public, suppression possible (commit `5120499`)
 
 ## 1. Comptes et accès
 - [ ] Compte Apple Developer (99 $/an)
@@ -29,7 +32,7 @@ dans un terminal, Supabase ou EAS.
 ## 2. Clés à créer (à saisir dans EAS, environnements preview et production)
 - [x] `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` : clé publiable de test (preview) et de production (production)
 - [x] Ajout des variables : `npx eas-cli@latest env:set`
-- [x] Carte : plus de clé Google Maps. MapLibre + OpenFreeMap (sans compte ni clé), à vérifier sur téléphone
+- [x] Carte : plus de clé Google Maps. MapLibre + OpenFreeMap (sans compte ni clé), vérifiée sur Android
 - [ ] Relire les conditions d'utilisation d'OpenFreeMap (service fourni sans garantie) avant publication
 
 ## 3. Supabase
@@ -73,7 +76,12 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
       d'ouvrir les secondes. Les brancher ou les retirer
 - [ ] Ouvrir une pull request vers `main`
 
+### Corrections à faire dans l'app
 - [ ] Le SIRET (et les autres colonnes de `profiles`) est lisible par tout utilisateur connecté : le restreindre
+      (conseillé avant l'ouverture au public)
+- [ ] Demander une confirmation avant d'accepter une offre de prix (le portefeuille est débité en un geste)
+- [ ] Retirer les boutons d'ajout au panier des anciens « services », qui n'arrivent jamais au paiement
+- [ ] Contenus à la une : lire les vidéos en boucle (demandé le 8 décembre, pour plus tard)
 
 ## 6. Juridique
 - [ ] Faire relire CGU et politique de confidentialité : durée de conservation des pièces d'identité,
@@ -91,18 +99,19 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
 ## 8. Tests sur vrais téléphones (un iPhone et un Android)
 Comptes de test sur la base : un influenceur (administrateur) et une marque.
 - [x] Premier build Android de test : `npx eas-cli@latest build -p android --profile preview`
-- [ ] Deuxième build Android (corrections et carte MapLibre) : prêt le 7 décembre
-      (`b8e5dfa2-09e6-4eb6-861f-8fe52c3027d3`), à installer par-dessus l'ancien
-- [x] Troisième build Android (achat des services) : prêt et accessible le 7 décembre
-      (`9c1f7c29-1d70-49e8-ae87-20b483211653`), remplace le deuxième
+- [x] Deuxième et troisième builds Android (carte MapLibre, achat des services) installés et testés le 7 décembre
+- [x] Quatrième build Android (contenus à la une) : installé et testé le 8 décembre
+      (`b169402a-40c6-461c-8810-ddf3ea8e966c`)
 - [ ] Premier build iPhone de test : `npx eas-cli@latest device:create` puis `build -p ios --profile preview`
 - [ ] Inscription avec confirmation par email, connexion, mot de passe oublié (vrai email)
       (inscription, connexion et mot de passe oublié réussis sur Android le 7 décembre ; reste l’iPhone)
-- [ ] Envoi d'une photo et d'une vidéo
+- [x] Envoi d'une photo et d'une vidéo (Android, 8 décembre) : profil, bannière, contenus à la une, affichage chez un
+      visiteur et suppression
 - [x] Paiement Stripe en mode test (build « preview ») : 10 € crédités à la marque sur Android le 7 décembre
 - [x] Carte (Android, 7 décembre) : affichage clair et sombre, marqueurs, fiche vers le profil, recentrage, mention des sources
-      (la ville du profil doit être reconnue). Vérifier aussi la carte sur le web
+      (la ville du profil doit être reconnue ; carte web vérifiée en local)
 - [ ] Listes « Découvrir les influenceurs / marques »
-- [ ] Messages, signalement et blocage (puis traitement dans l'administration)
+- [ ] Messages en direct entre les deux comptes (temps réel activé le 7 décembre, à confirmer)
+- [ ] Signalement et blocage (puis traitement dans l'administration)
 - [ ] Suppression de compte (avec un compte jetable)
 - [x] Commande complète avec les deux comptes : achat, acceptation, livraison, validation, facture (7 décembre)
