@@ -43,9 +43,9 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
 - [x] Ville du profil recopiée pour la carte (`20261207160000`), appliquée le 7 décembre
 - [x] Déployer les fonctions : `supabase functions deploy delete-account` et
       `supabase functions deploy stripe-webhook --no-verify-jwt` (puis vérifier les autres fonctions)
-- [ ] Secrets : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_ORIGINS`, `ANTHROPIC_API_KEY`,
+- [ ] Secrets : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_ORIGINS`,
       identifiants des réseaux sociaux (`*_CLIENT_ID` / `*_CLIENT_SECRET`)
-      - [x] `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY` enregistrés
+      - [x] `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` enregistrés
       - [ ] `APP_ORIGINS` (adresse du site web)
       - [ ] Identifiants des réseaux sociaux
 - [x] Vérifier le mode Stripe : `STRIPE_SECRET_KEY` (`sk_test_` pendant les tests) et
@@ -87,7 +87,12 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
 - [x] Contenus à la une : vidéos lues en boucle (à vérifier sur téléphone avec le prochain build)
 - [x] Montants affichés avec la virgule en français
 - [x] Messages de refus de la messagerie traduits en anglais
-- [ ] Matching et benchmark : les brancher sur les services à vendre (aujourd'hui sur les anciens « services »)
+- [x] Matching et benchmark branchés sur les annonces en vente, avec les types de publicité
+      (testé en local le 9 décembre)
+
+### Assistant IA retiré (9 décembre)
+- [ ] En production, la fonction `ai-assistant` est encore déployée et la clé `ANTHROPIC_API_KEY` enregistrée :
+      les retirer (`supabase functions delete ai-assistant`, `supabase secrets unset ANTHROPIC_API_KEY`)
 
 ## 6. Juridique
 - [ ] Faire relire CGU et politique de confidentialité : durée de conservation des pièces d'identité,

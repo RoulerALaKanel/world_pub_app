@@ -22,6 +22,7 @@ import {
 import { computeTotalFollowers, formatFollowers } from '../../src/utils/platformConfig';
 
 import { tr, locale } from '../../src/i18n/tr';
+import { PUB_TYPES } from '../../src/lib/adTypes';
 
 
 interface Annonce {
@@ -42,17 +43,6 @@ const CATEGORIES = [
   { value: 'contenu',       label: tr('Contenu') },
   { value: 'evenement',     label: tr('Événement') },
   { value: 'autre',         label: tr('Autre') },
-];
-
-const PUB_TYPES = [
-  { value: 'video_longue',       label: tr('Vidéo longue') },
-  { value: 'presence_sur_place', label: tr('Présence sur place') },
-  { value: 'video_courte',       label: tr('Vidéo moins d\'1 min') },
-  { value: 'video_30sec',        label: tr('Vidéo moins de 30 sec') },
-  { value: 'video_10sec',        label: tr('Vidéo moins de 10 sec') },
-  { value: 'partage_photo',      label: tr('Partage photo') },
-  { value: 'test_produit',       label: tr('Test produit') },
-  { value: 'autre',              label: tr('Autre') },
 ];
 
 const SOCIAL_NETWORKS = [

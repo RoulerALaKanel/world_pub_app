@@ -42,7 +42,7 @@ app/(tabs)/_layout.tsx   → Tab bar with 6 visible tabs; 14 more tabs are hidde
 
 Visible tabs: Home, Explore (marketplace), Campaigns (merchant) / Services (influencer), Messages, Profile.
 
-Hidden tabs navigated to from Profile menu and dashboard: notifications, wallet, finance, transactions, invoices, history, matching, ai-assistant, benchmark, predictions, roi, flash, ranking.
+Hidden tabs navigated to from Profile menu and dashboard: notifications, wallet, finance, transactions, invoices, history, matching, benchmark, predictions, roi, flash, ranking.
 
 ### Data Layer
 
@@ -65,6 +65,8 @@ and `exp://**` are in the project's Redirect URLs. The local mock auto-confirms 
 `src/context/CartContext.tsx`: what can actually be bought is an influencer's `annonces` row with a fixed price
 (`isPurchasable`, `src/lib/annonces.ts`) — `addToCart` writes `cart_items`, and `checkout_cart` only reads that.
 Legacy `influencer_services` rows cannot be bought: show them without a cart button.
+Benchmark, matching and the AI price insight read `annonces` and group them by ad type (`adTypesOf`, `priceStats` in
+`src/lib/annonces.ts`, labels in `src/lib/adTypes.ts`).
 Show amounts with `src/lib/money.ts` (`euros`, `shortEuros`), never `toFixed`.
 
 ### Commission System
@@ -201,7 +203,7 @@ These are read in `src/lib/supabase.ts` (`EXPO_PUBLIC_LOCAL_SUPABASE_URL` overri
 For edge functions, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` are auto-populated; secrets to set:
 Native builds also need `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` in the EAS environments. The deep link scheme is `worldpub`.
 
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_ORIGINS`, `ANTHROPIC_API_KEY`, and per social network
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_ORIGINS`, and per social network
 `*_CLIENT_ID` / `*_CLIENT_SECRET` (see `supabase/functions/verify-social/index.ts`). Never put a secret in an
 `EXPO_PUBLIC_*` variable: those are shipped to the browser.
 

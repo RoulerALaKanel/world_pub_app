@@ -1,16 +1,20 @@
 import { useState, useEffect } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView, Alert } from 'react-native';
+import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useAuth } from '../../src/context/AuthContext';
 import { supabase } from '../../src/lib/supabase';
-import { Campaign, Profile, InfluencerService, CATEGORY_LABELS, getRarity, RARITY_CONFIG, SERVICE_TYPES } from '../../src/lib/database.types';
+import { Campaign, Profile, CATEGORY_LABELS, getRarity, RARITY_CONFIG } from '../../src/lib/database.types';
+import { SellerAnnonce, adTypesOf, isPurchasable } from '../../src/lib/annonces';
+import { adTypeInfo } from '../../src/lib/adTypes';
+import { useCart } from '../../src/context/CartContext';
 import { Radius } from '../../src/lib/theme';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { BackHeader } from '../../src/components/BackHeader';
 
 import { tr } from '../../src/i18n/tr';
 import { shortEuros } from '../../src/lib/money';
-interface MatchResult extends Profile { services: InfluencerService[]; matchScore: number; reasons: string[]; }
+interface MatchResult extends Profile { services: SellerAnnonce[]; matchScore: number; reasons: string[]; }
 
 function computeScore(campaign: Campaign, inf: Profile): { score: number; reasons: string[] } {
   let score = 0; const reasons: string[] = [];
@@ -29,6 +33,7 @@ function computeScore(campaign: Campaign, inf: Profile): { score: number; reason
 export default function MatchingScreen() {
   const { user } = useAuth();
   const { theme } = useTheme();
+  const { addToCart, isInCart } = useCart();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [selectedCamp, setSelectedCamp] = useState<Campaign | null>(null);
   const [results, setResults] = useState<MatchResult[]>([]);
@@ -48,9 +53,9 @@ export default function MatchingScreen() {
     const { data: infs } = await q.limit(20);
     if (!infs?.length) { setResults([]); setLoading(false); return; }
     const ids = infs.map(i => i.id);
-    const { data: svcs } = await supabase.from('influencer_services').select('*').in('influencer_id', ids).eq('is_active', true);
-    const svcMap: Record<string, InfluencerService[]> = {};
-    (svcs || []).forEach(s => { (svcMap[s.influencer_id] ??= []).push(s); });
+    const { data: svcs } = await supabase.from('annonces').select('id,user_id,title,category,price,price_type').in('user_id', ids).eq('status', 'active');
+    const svcMap: Record<string, SellerAnnonce[]> = {};
+    ((svcs || []) as (SellerAnnonce & { category: string })[]).forEach(s => { (svcMap[s.user_id] ??= []).push(s); });
     const scored: MatchResult[] = infs.map(inf => {
       const { score, reasons } = computeScore(camp, inf as Profile);
       return { ...inf as Profile, services: svcMap[inf.id] || [], matchScore: score, reasons };
@@ -103,12 +108,26 @@ export default function MatchingScreen() {
                   {inf.reasons.map((r, i) => <View key={i} style={[styles.reasonPill, { backgroundColor: theme.success + '22' }]}><Text style={[styles.reasonText, { color: theme.success }]}>✓ {r}</Text></View>)}
                 </View>
                 {inf.services.slice(0, 2).map(svc => {
-                  const st = SERVICE_TYPES[svc.type];
+                  const st = adTypeInfo(adTypesOf((svc as SellerAnnonce & { category: string }).category)[0]);
+                  const inCart = isInCart(svc.id);
                   return (
                     <View key={svc.id} style={[styles.svcRow, { borderTopColor: theme.border }]}>
-                      <Text>{st?.icon}</Text>
+                      <Text>{st.icon}</Text>
                       <Text style={[styles.svcTitle, { color: theme.textSecondary }]} numberOfLines={1}>{svc.title}</Text>
-                      <Text style={[styles.svcPrice, { color: theme.textPrimary }]}>{shortEuros(svc.price)}</Text>
+                      <Text style={[styles.svcPrice, { color: theme.textPrimary }]}>
+                        {svc.price_type === 'sur_devis' || svc.price <= 0 ? tr('Sur devis') : shortEuros(svc.price)}
+                      </Text>
+                      {isPurchasable(svc) && (
+                        <TouchableOpacity
+                          style={[styles.addBtn, { backgroundColor: theme.accent + '22', borderColor: theme.accent + '44' }, inCart && { backgroundColor: theme.success + '22', borderColor: theme.success + '44' }]}
+                          onPress={async () => {
+                            if (inCart) { router.push('/screens/cart'); return; }
+                            if (!(await addToCart(svc.id, inf.id))) Alert.alert(tr('Erreur'), tr('Impossible d’ajouter ce service au panier.'));
+                          }}
+                        >
+                          <Text style={[styles.addBtnText, { color: inCart ? theme.success : theme.accent }]}>{inCart ? '✓' : '+'}</Text>
+                        </TouchableOpacity>
+                      )}
                     </View>
                   );
                 })}
@@ -149,6 +168,8 @@ const styles = StyleSheet.create({
   svcRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, borderTopWidth: 1 },
   svcTitle: { flex: 1, fontSize: 13 },
   svcPrice: { fontSize: 14, fontWeight: '700' },
+  addBtn: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  addBtnText: { fontSize: 16, fontWeight: '700' },
   empty: { alignItems: 'center', paddingTop: 60, gap: 12, paddingHorizontal: 40 },
   emptyText: { fontSize: 15, textAlign: 'center' },
 });

@@ -48,7 +48,6 @@ function AppShell() {
             <Stack.Screen name="screens/invoices" />
             <Stack.Screen name="screens/history" />
             <Stack.Screen name="screens/matching" />
-            <Stack.Screen name="screens/ai-assistant" />
             <Stack.Screen name="screens/benchmark" />
             <Stack.Screen name="screens/predictions" />
             <Stack.Screen name="screens/roi" />

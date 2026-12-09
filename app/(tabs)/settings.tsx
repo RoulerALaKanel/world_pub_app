@@ -277,7 +277,6 @@ export default function SettingsScreen() {
           <>
             <SectionTitle>{tr('Outils marque')}</SectionTitle>
             <SettingsCard>
-              <SettingsRow ionicon="hardware-chip-outline" label={tr('Assistant IA')} onPress={goto('/screens/ai-assistant')} />
               <SettingsRow ionicon="trending-up-outline" label="ROI" onPress={goto('/screens/roi')} />
               <SettingsRow ionicon="git-network-outline" label={tr('Matching')} onPress={goto('/screens/matching')} />
               <SettingsRow ionicon="trophy-outline" label={tr('Classement')} onPress={goto('/screens/ranking')} last />

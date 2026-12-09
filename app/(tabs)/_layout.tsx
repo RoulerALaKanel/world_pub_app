@@ -84,7 +84,6 @@ export default function TabsLayout() {
       <Tabs.Screen name="invoices" options={{ href: null }} />
       <Tabs.Screen name="history" options={{ href: null }} />
       <Tabs.Screen name="matching" options={{ href: null }} />
-      <Tabs.Screen name="ai-assistant" options={{ href: null }} />
       <Tabs.Screen name="benchmark" options={{ href: null }} />
       <Tabs.Screen name="predictions" options={{ href: null }} />
       <Tabs.Screen name="roi" options={{ href: null }} />
