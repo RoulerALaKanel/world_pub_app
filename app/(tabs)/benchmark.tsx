@@ -8,6 +8,7 @@ import { useTheme } from '../../src/theme/ThemeContext';
 import { BackHeader } from '../../src/components/BackHeader';
 
 import { tr } from '../../src/i18n/tr';
+import { shortEuros } from '../../src/lib/money';
 interface ServiceBenchmark { type: ServiceType; count: number; min: number; avg: number; max: number; median: number; }
 
 function median(arr: number[]) {
@@ -73,9 +74,9 @@ export default function BenchmarkScreen() {
                   <View style={[styles.bar, { width: `${pct}%` as any, backgroundColor: theme.gold }]} />
                 </View>
                 <View style={styles.priceRow}>
-                  <Text style={[styles.priceMin, { color: theme.textMuted }]}>{(b.min / 100).toFixed(0)}{tr('€ min')}</Text>
-                  <Text style={[styles.priceMedian, { color: theme.textPrimary }]}>{(b.median / 100).toFixed(0)}{tr('€ médiane')}</Text>
-                  <Text style={[styles.priceMax, { color: theme.textMuted }]}>{(b.max / 100).toFixed(0)}{tr('€ max')}</Text>
+                  <Text style={[styles.priceMin, { color: theme.textMuted }]}>{shortEuros(b.min)} min</Text>
+                  <Text style={[styles.priceMedian, { color: theme.textPrimary }]}>{shortEuros(b.median)} {tr('médiane')}</Text>
+                  <Text style={[styles.priceMax, { color: theme.textMuted }]}>{shortEuros(b.max)} max</Text>
                 </View>
               </View>
             );
@@ -92,7 +93,7 @@ export default function BenchmarkScreen() {
                   <Text style={[styles.listSub, { color: theme.textMuted }]}>{s.profile?.display_name}</Text>
                 </View>
                 {cat && <View style={[styles.catBadge, { backgroundColor: cat.bg }]}><Text style={[styles.catBadgeText, { color: cat.color }]}>{cat.label}</Text></View>}
-                <Text style={[styles.listPrice, { color: theme.textPrimary }]}>{(s.price / 100).toFixed(0)}€</Text>
+                <Text style={[styles.listPrice, { color: theme.textPrimary }]}>{shortEuros(s.price)}</Text>
               </View>
             );
           })}

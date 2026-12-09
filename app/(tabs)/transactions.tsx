@@ -9,6 +9,7 @@ import { useTheme } from '../../src/theme/ThemeContext';
 import { BackHeader } from '../../src/components/BackHeader';
 
 import { tr, locale } from '../../src/i18n/tr';
+import { euros } from '../../src/lib/money';
 export default function TransactionsScreen() {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -53,7 +54,7 @@ export default function TransactionsScreen() {
                   <Text style={[styles.txDate, { color: theme.textMuted }]}>{new Date(tx.created_at).toLocaleDateString(locale())}</Text>
                 </View>
                 <Text style={[styles.txAmt, { color: tx.direction === 'credit' ? theme.success : theme.danger }]}>
-                  {tx.direction === 'credit' ? '+' : '-'}{(tx.amount / 100).toFixed(2)}€
+                  {tx.direction === 'credit' ? '+' : '-'}{euros(tx.amount)}
                 </Text>
               </View>
             );

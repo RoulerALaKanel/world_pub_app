@@ -9,6 +9,7 @@ import { useTheme } from '../../src/theme/ThemeContext';
 import { BackHeader } from '../../src/components/BackHeader';
 
 import { tr } from '../../src/i18n/tr';
+import { shortEuros } from '../../src/lib/money';
 interface ChatMessage { id: string; role: 'user' | 'assistant'; content: string; }
 
 const SUGGESTIONS = [
@@ -38,7 +39,7 @@ async function getPricingInsight(query: string) {
     const med = prices?.length ? Math.round(prices.reduce((a, b) => a + b, 0) / prices.length) : dMed;
     const max = prices?.length ? Math.max(...prices) : dMax;
     const st = SERVICE_TYPES[type];
-    lines.push(`${st.icon} **${st.label}** : ${(min / 100).toFixed(0)}€ – ${(med / 100).toFixed(0)}€ – ${(max / 100).toFixed(0)}€ (min/moy/max)`);
+    lines.push(`${st.icon} **${st.label}** : ${shortEuros(min)} – ${shortEuros(med)} – ${shortEuros(max)} (min/moy/max)`);
   });
   lines.push('\n*Ces tarifs varient selon la niche, l\'engagement et la notoriété de l\'influenceur.*');
   return lines.join('\n');

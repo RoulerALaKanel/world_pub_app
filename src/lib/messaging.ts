@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { logger } from './logger';
+import { tr } from '../i18n/tr';
 
 /**
  * Checks via Supabase RPC whether the current user can message otherUserId.
@@ -33,8 +34,7 @@ export async function getOrCreateConversation(
     if (!allowed) {
       return {
         allowed: false,
-        reason:
-          'Vous pouvez envoyer un message uniquement après avoir effectué une transaction avec cet utilisateur.',
+        reason: tr('Vous pouvez envoyer un message uniquement après avoir effectué une transaction avec cet utilisateur.'),
       };
     }
 
@@ -60,8 +60,7 @@ export async function getOrCreateConversation(
       if (error.code === '42501') {
         return {
           allowed: false,
-          reason:
-            'Une transaction complétée est requise pour démarrer une conversation.',
+          reason: tr('Une transaction complétée est requise pour démarrer une conversation.'),
         };
       }
       throw error;
@@ -70,6 +69,6 @@ export async function getOrCreateConversation(
     return { allowed: true, conversationId: created.id };
   } catch (err) {
     logger.captureError('get_or_create_conversation', err);
-    return { allowed: false, reason: 'Une erreur est survenue. Réessayez.' };
+    return { allowed: false, reason: tr('Une erreur est survenue. Réessayez.') };
   }
 }

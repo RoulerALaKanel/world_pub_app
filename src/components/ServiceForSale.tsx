@@ -9,6 +9,7 @@ import { Radius, Space, FontSize } from '../lib/theme';
 import { isPurchasable, type SellerAnnonce } from '../lib/annonces';
 
 import { tr } from '../i18n/tr';
+import { euros } from '../lib/money';
 
 export function ServiceForSale({ annonce, canBuy }: { annonce: SellerAnnonce; canBuy: boolean }) {
   const { theme } = useTheme();
@@ -31,7 +32,7 @@ export function ServiceForSale({ annonce, canBuy }: { annonce: SellerAnnonce; ca
       {annonce.description ? <Text style={[styles.desc, { color: theme.textSecondary }]} numberOfLines={3}>{annonce.description}</Text> : null}
       <View style={styles.row}>
         <Text style={[styles.price, { color: theme.textPrimary }]}>
-          {annonce.price > 0 ? `${(annonce.price / 100).toFixed(2)} €` : tr('Sur devis')}
+          {annonce.price > 0 ? euros(annonce.price) : tr('Sur devis')}
         </Text>
         {canBuy && isPurchasable(annonce) && (
           <TouchableOpacity

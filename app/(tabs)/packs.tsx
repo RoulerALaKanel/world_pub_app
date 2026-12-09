@@ -23,6 +23,7 @@ import { BackHeader } from '../../src/components/BackHeader';
 import { PackSubscriptionStatus } from '../../src/components/PackSubscriptionStatus';
 
 import { tr } from '../../src/i18n/tr';
+import { euros, decimalAmount } from '../../src/lib/money';
 const PACK_ICONS = ['🥉', '🥈', '🥇', '💎'];
 
 const TOP_UP_AMOUNTS = [100, 250, 500, 1000, 1500];
@@ -94,7 +95,7 @@ export default function PacksScreen() {
       setShowTopUp(false);
       setCustomAmount('');
       setSelectedAmount(250);
-      Alert.alert(tr('Solde crédité'), tr('{0} € ajoutés à votre portefeuille.', { 0: effectiveAmount.toFixed(2) }));
+      Alert.alert(tr('Solde crédité'), tr('{0} € ajoutés à votre portefeuille.', { 0: decimalAmount(effectiveAmount * 100) }));
     }
   };
 
@@ -105,7 +106,7 @@ export default function PacksScreen() {
     if (walletBalance < priceCents) {
       Alert.alert(
         tr('Solde insuffisant'),
-        tr('Votre solde ({0} €) est insuffisant pour ce pack ({1} €). Souhaitez-vous créditer votre portefeuille ?', { 0: (walletBalance / 100).toFixed(2), 1: pack.price }),
+        tr('Votre solde ({0} €) est insuffisant pour ce pack ({1} €). Souhaitez-vous créditer votre portefeuille ?', { 0: decimalAmount(walletBalance), 1: pack.price }),
         [
           { text: tr('Annuler'), style: 'cancel' },
           { text: tr('Créditer'), onPress: () => setShowTopUp(true) },
@@ -164,7 +165,7 @@ export default function PacksScreen() {
                 <ActivityIndicator size="small" color={theme.accent} style={{ marginTop: 4 }} />
               ) : (
                 <Text style={[styles.balanceAmount, { color: theme.textPrimary }]}>
-                  {(walletBalance / 100).toFixed(2)} €
+                  {euros(walletBalance)}
                 </Text>
               )}
             </View>
@@ -342,7 +343,7 @@ export default function PacksScreen() {
               <>
                 <CreditCard size={18} color="#fff" strokeWidth={2} />
                 <Text style={styles.payBtnText}>
-                  {tr('Payer ')}{effectiveAmount > 0 ? effectiveAmount.toFixed(2) : '—'} {tr(' € par carte')}</Text>
+                  {tr('Payer ')}{effectiveAmount > 0 ? decimalAmount(effectiveAmount * 100) : '—'} {tr(' € par carte')}</Text>
               </>
             )}
           </TouchableOpacity>

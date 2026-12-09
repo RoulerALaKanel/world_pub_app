@@ -32,6 +32,7 @@ import { ModeSwitcher } from '../../components/ModeSwitcher';
 import { Avatar } from '../../src/components/Avatar';
 import { useBlockedIds } from '../../src/lib/safety';
 import { tr } from '../../src/i18n/tr';
+import { euros, shortEuros } from '../../src/lib/money';
 interface BrandWithAnnonces extends Profile { annonces: Annonce[] }
 
 interface InfluencerCard extends Profile { services: InfluencerService[]; annonces: Annonce[] }
@@ -361,7 +362,7 @@ function ProfileCard({ profile, colors, onPress }: {
 export default function HomeScreen() {
   const blockedIds = useBlockedIds();
   const allBrands = useAllBrands();
-  const { addItem, addToCart, isInCart, totalCount: count } = useCart();
+  const { addToCart, isInCart, totalCount: count } = useCart();
   const { isInfluencerMode } = useAppMode();
   const { theme, isDark } = useTheme();
   const { profile } = useAuth();
@@ -386,7 +387,6 @@ export default function HomeScreen() {
   const [search, setSearch] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedNiche, setSelectedNiche] = useState('');
-  const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [featuredProfiles, setFeaturedProfiles] = useState<any[]>([]);
   const [categoryProfiles, setCategoryProfiles] = useState<Record<string, any[]>>({});
@@ -561,7 +561,7 @@ export default function HomeScreen() {
 
   const renderServiceCard = ({ item: svc, index }: { item: typeof allServices[0]; index: number }) => {
     const st = SERVICE_TYPES[svc.type];
-    const added = svc.forSale ? isInCart(svc.id) : addedIds.has(svc.id);
+    const added = !!svc.forSale && isInCart(svc.id);
     const thumb = svc.forSale ? svc.imageUrl : SERVICE_THUMBNAILS[svc.type];
     const inf = svc.profile;
     const reviews: number = (inf as any).review_count ?? 0;
@@ -611,27 +611,21 @@ export default function HomeScreen() {
             {reviews > 0 && <Text style={[styles.reviewsText, { color: theme.textMuted }]}>({reviews})</Text>}
           </View>
           <View style={styles.priceAddRow}>
-            <Text style={[styles.priceText, { color: theme.textPrimary }]}>{svc.forSale ? '' : tr('À partir de ')}{(svc.price / 100).toFixed(svc.forSale ? 2 : 0)}€</Text>
-            <TouchableOpacity
-              style={[styles.addCircle, { backgroundColor: theme.accent }, added && { backgroundColor: theme.success + '20' }]}
-              onPress={async () => {
-                if (svc.forSale) {
+            <Text style={[styles.priceText, { color: theme.textPrimary }]}>{svc.forSale ? '' : tr('À partir de ')}{svc.forSale ? euros(svc.price) : shortEuros(svc.price)}</Text>
+            {svc.forSale && (
+              <TouchableOpacity
+                style={[styles.addCircle, { backgroundColor: theme.accent }, added && { backgroundColor: theme.success + '20' }]}
+                onPress={async () => {
                   if (isInCart(svc.id)) router.push('/screens/cart');
                   else if (!(await addToCart(svc.id, inf.id))) Alert.alert(tr('Erreur'), tr('Impossible d’ajouter ce service au panier.'));
-                  return;
-                }
-                addItem({
-                  service_id: svc.id, title: svc.title, price: svc.price,
-                  type: svc.type, influencer_id: inf.id, influencer_name: inf.display_name,
-                });
-                setAddedIds(p => new Set([...p, svc.id]));
-              }}
-              activeOpacity={0.8}
-            >
-              {added
-                ? <Check size={14} color={theme.success} strokeWidth={3} />
-                : <Plus size={16} color="#fff" strokeWidth={2.5} />}
-            </TouchableOpacity>
+                }}
+                activeOpacity={0.8}
+              >
+                {added
+                  ? <Check size={14} color={theme.success} strokeWidth={3} />
+                  : <Plus size={16} color="#fff" strokeWidth={2.5} />}
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </View>

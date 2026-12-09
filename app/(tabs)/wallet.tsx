@@ -27,7 +27,7 @@ import {
   CircleCheck as CheckCircle, Plus,
 } from 'lucide-react-native';
 
-import { tr, locale } from '../../src/i18n/tr';
+import { tr, locale, currentLanguage } from '../../src/i18n/tr';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface WalletData {
@@ -338,7 +338,7 @@ export default function WalletScreen() {
   const handleBoost = async () => {
     if (!wallet || !user) return;
 
-    const amount = Math.round(parseFloat(bidInput || '0') * 100);
+    const amount = Math.round(parseFloat((bidInput || '0').replace(',', '.')) * 100);
     if (amount < 100) {
       Alert.alert(tr('Montant minimum'), tr('Le montant minimum est de 1€.'));
       return;
@@ -472,7 +472,7 @@ export default function WalletScreen() {
                   autoFocus
                 />
               </View>
-              <TouchableOpacity onPress={() => setWithdrawInput(((wallet?.balance ?? 0) / 100).toFixed(2))} activeOpacity={0.75}>
+              <TouchableOpacity onPress={() => setWithdrawInput(((wallet?.balance ?? 0) / 100).toFixed(2).replace('.', currentLanguage() === 'fr' ? ',' : '.'))} activeOpacity={0.75}>
                 <Text style={[styles.modalSub, { color: theme.accent }]}>{tr('Tout retirer')}</Text>
               </TouchableOpacity>
               <View style={styles.modalActions}>

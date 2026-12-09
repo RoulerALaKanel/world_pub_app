@@ -183,7 +183,7 @@ export default function FinanceScreen() {
 
 function fmt(n: number) {
   if (!isFinite(n)) return '0';
-  if (Math.abs(n) >= 1000) return `${(n / 1000).toFixed(1)}k`;
+  if (Math.abs(n) >= 1000) return `${(n / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })}k`;
   return n.toFixed(0);
 }
 

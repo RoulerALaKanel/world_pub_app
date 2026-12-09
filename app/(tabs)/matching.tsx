@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useAuth } from '../../src/context/AuthContext';
-import { useCart } from '../../src/context/CartContext';
 import { supabase } from '../../src/lib/supabase';
 import { Campaign, Profile, InfluencerService, CATEGORY_LABELS, getRarity, RARITY_CONFIG, SERVICE_TYPES } from '../../src/lib/database.types';
 import { Radius } from '../../src/lib/theme';
@@ -10,6 +9,7 @@ import { useTheme } from '../../src/theme/ThemeContext';
 import { BackHeader } from '../../src/components/BackHeader';
 
 import { tr } from '../../src/i18n/tr';
+import { shortEuros } from '../../src/lib/money';
 interface MatchResult extends Profile { services: InfluencerService[]; matchScore: number; reasons: string[]; }
 
 function computeScore(campaign: Campaign, inf: Profile): { score: number; reasons: string[] } {
@@ -28,13 +28,11 @@ function computeScore(campaign: Campaign, inf: Profile): { score: number; reason
 
 export default function MatchingScreen() {
   const { user } = useAuth();
-  const { addItem } = useCart();
   const { theme } = useTheme();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [selectedCamp, setSelectedCamp] = useState<Campaign | null>(null);
   const [results, setResults] = useState<MatchResult[]>([]);
   const [loading, setLoading] = useState(false);
-  const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!user) return;
@@ -106,15 +104,11 @@ export default function MatchingScreen() {
                 </View>
                 {inf.services.slice(0, 2).map(svc => {
                   const st = SERVICE_TYPES[svc.type];
-                  const added = addedIds.has(svc.id);
                   return (
                     <View key={svc.id} style={[styles.svcRow, { borderTopColor: theme.border }]}>
                       <Text>{st?.icon}</Text>
                       <Text style={[styles.svcTitle, { color: theme.textSecondary }]} numberOfLines={1}>{svc.title}</Text>
-                      <Text style={[styles.svcPrice, { color: theme.textPrimary }]}>{(svc.price / 100).toFixed(0)}€</Text>
-                      <TouchableOpacity style={[styles.addBtn, { backgroundColor: theme.accent + '22', borderColor: theme.accent + '44' }, added && { backgroundColor: theme.success + '22', borderColor: theme.success + '44' }]} onPress={() => { addItem({ service_id: svc.id, title: svc.title, price: svc.price, type: svc.type, influencer_id: inf.id, influencer_name: inf.display_name }); setAddedIds(p => new Set([...p, svc.id])); }}>
-                        <Text style={[styles.addBtnText, { color: added ? theme.success : theme.accent }]}>{added ? '✓' : '+'}</Text>
-                      </TouchableOpacity>
+                      <Text style={[styles.svcPrice, { color: theme.textPrimary }]}>{shortEuros(svc.price)}</Text>
                     </View>
                   );
                 })}
@@ -155,8 +149,6 @@ const styles = StyleSheet.create({
   svcRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, borderTopWidth: 1 },
   svcTitle: { flex: 1, fontSize: 13 },
   svcPrice: { fontSize: 14, fontWeight: '700' },
-  addBtn: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
-  addBtnText: { fontSize: 16, fontWeight: '700' },
   empty: { alignItems: 'center', paddingTop: 60, gap: 12, paddingHorizontal: 40 },
   emptyText: { fontSize: 15, textAlign: 'center' },
 });

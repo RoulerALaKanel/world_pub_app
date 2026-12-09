@@ -11,6 +11,7 @@ import { BackHeader } from '../../src/components/BackHeader';
 import { Tag } from 'lucide-react-native';
 
 import { tr } from '../../src/i18n/tr';
+import { shortEuros } from '../../src/lib/money';
 interface Annonce {
   id: string;
   user_id: string;
@@ -124,7 +125,7 @@ export default function AnnoncesScreen() {
   const priceLabel = (a: Annonce) => {
     if (a.price_type === 'sur_devis') return tr('Sur devis');
     const prefix = a.price_type === 'a_partir_de' ? tr('À partir de ') : '';
-    return `${prefix}${(a.price / 100).toFixed(0)} €`;
+    return `${prefix}${shortEuros(a.price)}`;
   };
 
   return (

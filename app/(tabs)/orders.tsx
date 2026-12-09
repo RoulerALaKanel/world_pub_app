@@ -13,7 +13,7 @@ import { callAction } from '../../src/lib/rpc';
 import { Radius } from '../../src/lib/theme';
 import { BackHeader } from '../../src/components/BackHeader';
 import { Order, Negotiation, ORDER_STATUS_CONFIG } from '../../src/lib/database.types';
-import { actorFor, availableActions, canNegotiate, canReview, sellerNet, OrderAction } from '../../src/lib/orders';
+import { actorFor, availableActions, canNegotiate, canReview, sellerNet, offerImpact, OrderAction } from '../../src/lib/orders';
 
 import { tr, locale } from '../../src/i18n/tr';
 type Tab = 'purchases' | 'sales';
@@ -293,6 +293,29 @@ function NegotiationPanel({ order, userId, onChanged }: { order: Order; userId: 
     onChanged();
   };
 
+  // Accepting moves money at once: say how much before doing it
+  const confirmAccept = () => {
+    if (!pendingOffer) return;
+    const price = pendingOffer.proposed_price ?? 0;
+    const impact = offerImpact(order, price);
+    let message: string;
+    if (order.merchant_id !== userId) {
+      message = tr('Vous recevrez {0} au lieu de {1}, commission déduite.', {
+        0: euros(impact.sellerNet), 1: euros(sellerNet(order.total_price, order.commission_amount)),
+      });
+    } else if (impact.buyerDebit > 0) {
+      message = tr('{0} seront débités de votre portefeuille (frais de service compris).', { 0: euros(impact.buyerDebit) });
+    } else if (impact.buyerDebit < 0) {
+      message = tr('{0} vous seront remboursés sur votre portefeuille (frais de service compris).', { 0: euros(-impact.buyerDebit) });
+    } else {
+      message = tr('Le montant payé ne change pas.');
+    }
+    Alert.alert(tr('Accepter le prix de {0} ?', { 0: euros(price) }), message, [
+      { text: tr('Annuler'), style: 'cancel' },
+      { text: tr('Accepter'), onPress: () => respond(true) },
+    ]);
+  };
+
   const LABEL: Record<Negotiation['type'], string> = {
     offer: tr('Proposition'), counter_offer: tr('Contre-proposition'), accept: tr('Acceptée'), decline: tr('Refusée'), message: tr('Message'),
   };
@@ -308,7 +331,7 @@ function NegotiationPanel({ order, userId, onChanged }: { order: Order; userId: 
       ))}
       {pendingOffer && pendingOffer.sender_id !== userId && (
         <View style={styles.actions}>
-          <TouchableOpacity disabled={busy} onPress={() => respond(true)} style={[styles.actionBtn, { backgroundColor: theme.accent, borderColor: theme.accent }]}>
+          <TouchableOpacity disabled={busy} onPress={confirmAccept} style={[styles.actionBtn, { backgroundColor: theme.accent, borderColor: theme.accent }]}>
             <Text style={[styles.actionText, { color: theme.buttonText }]}>{tr('Accepter ')}{euros(pendingOffer.proposed_price ?? 0)}</Text>
           </TouchableOpacity>
           <TouchableOpacity disabled={busy} onPress={() => respond(false)} style={[styles.actionBtn, { borderColor: theme.danger }]}>

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ORDER_TRANSITIONS, availableActions, canTransition, actorFor, canNegotiate, canReview, sellerNet,
+  ORDER_TRANSITIONS, availableActions, canTransition, actorFor, canNegotiate, canReview, sellerNet, offerImpact,
 } from '../orders.ts';
 
 // Mirror of the SQL whitelist in update_order_status()
@@ -57,4 +57,13 @@ test('negotiation and reviews are gated by status', () => {
 test('seller net never goes negative', () => {
   assert.equal(sellerNet(30000, 5250), 24750);
   assert.equal(sellerNet(100, 500), 0);
+});
+
+test('accepting an offer moves the price and fee difference, like the server', () => {
+  const order = { total_price: 10000, buyer_fee_rate: 0.1, buyer_fee_amount: 1000, commission_rate: 0.085 };
+  assert.deepEqual(offerImpact(order, 12000), { buyerDebit: 2200, sellerNet: 10980 });
+  assert.deepEqual(offerImpact(order, 8000), { buyerDebit: -2200, sellerNet: 7320 });
+  assert.equal(offerImpact(order, 10000).buyerDebit, 0);
+  // 8.5% of 17.00 € is 144.5 cents: half cents round up, as ROUND() does in SQL
+  assert.equal(offerImpact(order, 1700).sellerNet, 1700 - 145);
 });

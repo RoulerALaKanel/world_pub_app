@@ -1202,9 +1202,6 @@ const EN: Record<string, string> = {
   "Équipements sport & fitness": "Sports & fitness equipment",
   "Événement": "Event",
   "• Données de compte : durée de vie du compte + 3 ans après suppression\n• Données financières : 10 ans (obligation légale)\n• Messages : 2 ans après la dernière transaction\n• Données de localisation : non conservées (traitement en temps réel uniquement)\n• Logs de connexion : 12 mois": "• Account data: account lifetime + 3 years after deletion\n• Financial data: 10 years (legal obligation)\n• Messages: 2 years after the last transaction\n• Location data: not stored (real-time processing only)\n• Connection logs: 12 months",
-  "€ max": "€ max",
-  "€ min": "€ min",
-  "€ médiane": "€ median",
   "€ par carte": "€ by card",
   "€ sur 20 dernières tx": "€ over the last 20 tx",
   "⚠️ Contenus strictement interdits": "⚠️ Strictly prohibited content",
@@ -1325,6 +1322,14 @@ const EN: Record<string, string> = {
   "Voir le panier": "View cart",
   "Cette action est définitive.": "This action is permanent.",
   "Supprimer ce contenu ?": "Delete this content?",
+  "Vous recevrez {0} au lieu de {1}, commission déduite.": "You will receive {0} instead of {1}, after commission.",
+  "{0} seront débités de votre portefeuille (frais de service compris).": "{0} will be debited from your wallet (service fee included).",
+  "{0} vous seront remboursés sur votre portefeuille (frais de service compris).": "{0} will be refunded to your wallet (service fee included).",
+  "Le montant payé ne change pas.": "The amount paid does not change.",
+  "Accepter le prix de {0} ?": "Accept the price of {0}?",
+  "médiane": "median",
+  "Vous pouvez envoyer un message uniquement après avoir effectué une transaction avec cet utilisateur.": "You can only send a message after a transaction with this user.",
+  "Une transaction complétée est requise pour démarrer une conversation.": "A completed transaction is required to start a conversation.",
 };
 
 export default EN;

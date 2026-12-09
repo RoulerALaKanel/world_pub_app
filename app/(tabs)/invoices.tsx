@@ -13,6 +13,7 @@ import { useTheme } from '../../src/theme/ThemeContext';
 import { BackHeader } from '../../src/components/BackHeader';
 
 import { tr, locale } from '../../src/i18n/tr';
+import { euros, shortEuros } from '../../src/lib/money';
 export default function InvoicesScreen() {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -101,7 +102,7 @@ export default function InvoicesScreen() {
                     <Text style={[styles.orderTitle, { color: theme.textPrimary }]}>{o.items?.[0]?.title || tr('Commande')}</Text>
                     <Text style={[styles.orderDate, { color: theme.textMuted }]}>{new Date(o.created_at).toLocaleDateString(locale())}</Text>
                   </View>
-                  <Text style={[styles.orderAmt, { color: theme.textPrimary }]}>{(o.total_price / 100).toFixed(0)}€</Text>
+                  <Text style={[styles.orderAmt, { color: theme.textPrimary }]}>{shortEuros(o.total_price)}</Text>
                   <TouchableOpacity
                     style={[styles.genBtn, { backgroundColor: theme.accent }, generating === o.id && { opacity: 0.5 }]}
                     onPress={() => generateInvoice(o as Order)}
@@ -121,12 +122,12 @@ export default function InvoicesScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.invNum, { color: theme.textPrimary }]}>{inv.invoice_number}</Text>
                   <Text style={[styles.invCommission, { color: theme.gold }]}>
-                    {tr('Frais de service : ')}{formatRate(inv.commission_rate)} · {(inv.commission_amount / 100).toFixed(2)}€
+                    {tr('Frais de service : ')}{formatRate(inv.commission_rate)} · {euros(inv.commission_amount)}
                   </Text>
                   <Text style={[styles.invDate, { color: theme.textMuted }]}>{new Date(inv.issued_at).toLocaleDateString(locale())}</Text>
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                  <Text style={[styles.invAmt, { color: theme.textPrimary }]}>{(inv.total / 100).toFixed(0)}€</Text>
+                  <Text style={[styles.invAmt, { color: theme.textPrimary }]}>{shortEuros(inv.total)}</Text>
                   <View style={[styles.statusBadge, { backgroundColor: statusColors[inv.status] + '22' }]}>
                     <Text style={[styles.statusText, { color: statusColors[inv.status] }]}>{statusLabels[inv.status]}</Text>
                   </View>

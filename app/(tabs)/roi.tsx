@@ -9,6 +9,7 @@ import { useTheme } from '../../src/theme/ThemeContext';
 import { BackHeader } from '../../src/components/BackHeader';
 
 import { tr, locale } from '../../src/i18n/tr';
+import { shortEuros } from '../../src/lib/money';
 const EMPTY = { actual_reach: '', actual_impressions: '', actual_engagement_rate: '', actual_conversions: '', actual_revenue: '', actual_spend: '', notes: '' };
 
 export default function ROIScreen() {
@@ -72,8 +73,8 @@ export default function ROIScreen() {
             {rois.length > 0 && (
               <View style={styles.statsRow}>
                 {[
-                  { label: tr('Dépenses'), value: `${(totalSpend / 100).toFixed(0)}€`, color: theme.textPrimary, bg: theme.surface },
-                  { label: tr('Revenus'), value: `${(totalRevenue / 100).toFixed(0)}€`, color: theme.success, bg: theme.success + '18' },
+                  { label: tr('Dépenses'), value: shortEuros(totalSpend), color: theme.textPrimary, bg: theme.surface },
+                  { label: tr('Revenus'), value: shortEuros(totalRevenue), color: theme.success, bg: theme.success + '18' },
                   { label: tr('ROI moyen'), value: `${avgROI.toFixed(0)}%`, color: theme.accent, bg: theme.accent + '18' },
                 ].map(s => (
                   <View key={s.label} style={[styles.statBox, { backgroundColor: s.bg, borderColor: theme.border }]}>
@@ -138,8 +139,8 @@ export default function ROIScreen() {
                   <View style={styles.metricsRow}>
                     {[
                       { label: tr('Portée'), value: num(roi.actual_reach).toLocaleString(locale()) },
-                      { label: tr('Revenus'), value: `${(num(roi.actual_revenue) / 100).toFixed(0)}€` },
-                      { label: tr('Dépenses'), value: `${(num(roi.actual_spend) / 100).toFixed(0)}€` },
+                      { label: tr('Revenus'), value: shortEuros(num(roi.actual_revenue)) },
+                      { label: tr('Dépenses'), value: shortEuros(num(roi.actual_spend)) },
                     ].map(m => (
                       <View key={m.label} style={[styles.metricItem, { backgroundColor: theme.surfaceSecondary, borderColor: theme.border }]}>
                         <Text style={[styles.metricVal, { color: theme.textPrimary }]}>{m.value}</Text>

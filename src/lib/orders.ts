@@ -64,3 +64,20 @@ export const canReview = (status: OrderStatus) => status === 'completed';
 export function sellerNet(totalPrice: number, commissionAmount: number): number {
   return Math.max(0, totalPrice - commissionAmount);
 }
+
+/**
+ * Money effect of accepting a price offer, computed like respond_order_offer()
+ * with the rates frozen on the order (cents).
+ */
+export function offerImpact(
+  order: { total_price: number; buyer_fee_rate: number; buyer_fee_amount: number; commission_rate: number },
+  newPrice: number,
+): { buyerDebit: number; sellerNet: number } {
+  // Rates have 4 decimals: integer maths avoids float rounding on half cents
+  const share = (rate: number) => Math.round((newPrice * Math.round(rate * 10000)) / 10000);
+  return {
+    // Negative: the difference is refunded to the buyer
+    buyerDebit: newPrice + share(order.buyer_fee_rate) - (order.total_price + order.buyer_fee_amount),
+    sellerNet: sellerNet(newPrice, share(order.commission_rate)),
+  };
+}

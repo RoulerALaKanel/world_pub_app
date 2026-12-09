@@ -8,6 +8,7 @@ import { useTheme } from '../../src/theme/ThemeContext';
 import { FontSize, Radius, Space } from '../../src/lib/theme';
 import { BackHeader } from '../../src/components/BackHeader';
 import { tr } from '../../src/i18n/tr';
+import { decimalAmount } from '../../src/lib/money';
 
 export default function DeleteAccountScreen() {
   const { theme } = useTheme();
@@ -29,7 +30,7 @@ export default function DeleteAccountScreen() {
     } else if (result.status === 'forfeit') {
       Alert.alert(
         tr('Solde restant'),
-        tr('Il reste {0} € sur votre portefeuille, sous le minimum de retrait de 10 €. En supprimant votre compte, vous renoncez définitivement à ce montant.', { 0: (result.amount / 100).toFixed(2) }),
+        tr('Il reste {0} € sur votre portefeuille, sous le minimum de retrait de 10 €. En supprimant votre compte, vous renoncez définitivement à ce montant.', { 0: decimalAmount(result.amount) }),
         [
           { text: tr('Annuler'), style: 'cancel' },
           { text: tr('Renoncer et supprimer'), style: 'destructive', onPress: () => run(true) },

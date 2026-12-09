@@ -10,6 +10,7 @@ import { useTheme } from '../../src/theme/ThemeContext';
 import { BackHeader } from '../../src/components/BackHeader';
 
 import { tr, locale } from '../../src/i18n/tr';
+import { shortEuros } from '../../src/lib/money';
 export default function HistoryScreen() {
   const { user, profile } = useAuth();
   const { theme } = useTheme();
@@ -42,7 +43,7 @@ export default function HistoryScreen() {
                     <Text style={[styles.partnerName, { color: theme.textPrimary }]}>{partner}</Text>
                     <Text style={[styles.date, { color: theme.textMuted }]}>{new Date(h.completed_at).toLocaleDateString(locale())}</Text>
                   </View>
-                  <Text style={[styles.amount, { color: theme.accent }]}>{(h.total_price / 100).toFixed(0)}€</Text>
+                  <Text style={[styles.amount, { color: theme.accent }]}>{shortEuros(h.total_price)}</Text>
                 </View>
                 {h.services_summary?.length > 0 && (
                   <View style={styles.services}>

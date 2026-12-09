@@ -81,11 +81,12 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
       (`20261208120000_private_siret`), appliqué en production et vérifié le 8 décembre
 - [ ] Les autres colonnes de `profiles` restent lisibles par tout utilisateur connecté (administrateur, dernière
       connexion, parrain…) : à examiner avant l'ouverture au public
-- [ ] Demander une confirmation avant d'accepter une offre de prix (le portefeuille est débité en un geste)
-- [ ] Retirer les boutons d'ajout au panier des anciens « services », qui n'arrivent jamais au paiement
-- [ ] Contenus à la une : lire les vidéos en boucle (demandé le 8 décembre, pour plus tard)
-- [ ] Montants affichés avec un point (« 185.00 € ») sur certains écrans : utiliser la virgule en français
-- [ ] Messages de refus de la messagerie (`src/lib/messaging.ts`) non traduits en anglais
+- [x] Confirmation avant d'accepter une offre de prix, avec le montant débité, remboursé ou reçu (8 décembre,
+      testée en local ; à vérifier sur téléphone avec le prochain build)
+- [x] Boutons d'ajout au panier des anciens « services » retirés (accueil, exploration, matching)
+- [x] Contenus à la une : vidéos lues en boucle (à vérifier sur téléphone avec le prochain build)
+- [x] Montants affichés avec la virgule en français
+- [x] Messages de refus de la messagerie traduits en anglais
 - [ ] Matching et benchmark : les brancher sur les services à vendre (aujourd'hui sur les anciens « services »)
 
 ## 6. Juridique

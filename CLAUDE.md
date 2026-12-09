@@ -64,7 +64,8 @@ and `exp://**` are in the project's Redirect URLs. The local mock auto-confirms 
 
 `src/context/CartContext.tsx`: what can actually be bought is an influencer's `annonces` row with a fixed price
 (`isPurchasable`, `src/lib/annonces.ts`) — `addToCart` writes `cart_items`, and `checkout_cart` only reads that.
-`addItem` / `items` (in-memory, `influencer_services`) never reach checkout.
+Legacy `influencer_services` rows cannot be bought: show them without a cart button.
+Show amounts with `src/lib/money.ts` (`euros`, `shortEuros`), never `toFixed`.
 
 ### Commission System
 

@@ -30,6 +30,7 @@ import { Highlight, HighlightCircle, HighlightViewer } from '../../src/component
 import { SafetyMenu } from '../../src/components/SafetyMenu';
 import { useAppWidth } from '../../src/lib/layout';
 import { tr, locale } from '../../src/i18n/tr';
+import { shortEuros } from '../../src/lib/money';
 
 const PLATFORM_ICONS: Record<string, string> = {
   instagram: '📸', tiktok: '🎵', youtube: '▶', twitch: '🎮', snapchat: '👻', kick: '🟢',
@@ -458,7 +459,7 @@ export default function PublicProfileScreen() {
                     <Text style={{ fontSize: 11, color: theme.textSecondary, textAlign: 'center' }} numberOfLines={3}>{svc.title}</Text>
                   </View>
                   <View style={styles.gridOverlay}>
-                    <Text style={styles.gridPrice}>{(svc.price / 100).toFixed(0)}€</Text>
+                    <Text style={styles.gridPrice}>{shortEuros(svc.price)}</Text>
                   </View>
                 </TouchableOpacity>
               ))}

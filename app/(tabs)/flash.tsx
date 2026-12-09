@@ -13,6 +13,7 @@ import { router } from 'expo-router';
 
 import { useBlockedIds } from '../../src/lib/safety';
 import { tr } from '../../src/i18n/tr';
+import { shortEuros, decimalAmount } from '../../src/lib/money';
 import { buyerTotal, computeBuyerFee } from '../../src/lib/commission';
 function timeLeft(validUntil: string) {
   const diff = new Date(validUntil).getTime() - Date.now();
@@ -73,7 +74,7 @@ export default function FlashScreen() {
     Alert.alert(
       tr('Acheter cette offre ?'),
       tr('{0} € seront débités de votre portefeuille ({1} € + {2} € de frais de service) et conservés en séquestre jusqu\'à la validation de la livraison.', {
-        0: (buyerTotal(o.flash_price) / 100).toFixed(2), 1: (o.flash_price / 100).toFixed(2), 2: (computeBuyerFee(o.flash_price) / 100).toFixed(2),
+        0: decimalAmount(buyerTotal(o.flash_price)), 1: decimalAmount(o.flash_price), 2: decimalAmount(computeBuyerFee(o.flash_price)),
       }),
       [
         { text: tr('Annuler'), style: 'cancel' },
@@ -142,8 +143,8 @@ export default function FlashScreen() {
                 {o.description ? <Text style={[styles.offerDesc, { color: theme.textSecondary }]} numberOfLines={2}>{o.description}</Text> : null}
                 <View style={styles.offerBottom}>
                   <View>
-                    <Text style={[styles.flashPrice, { color: theme.accent }]}>{(o.flash_price / 100).toFixed(0)}€</Text>
-                    <Text style={[styles.origPrice, { color: theme.textMuted }]}>{(o.original_price / 100).toFixed(0)}€</Text>
+                    <Text style={[styles.flashPrice, { color: theme.accent }]}>{shortEuros(o.flash_price)}</Text>
+                    <Text style={[styles.origPrice, { color: theme.textMuted }]}>{shortEuros(o.original_price)}</Text>
                   </View>
                   <View style={[styles.countdown, { backgroundColor: expiring ? theme.danger + '22' : theme.surfaceSecondary }]}>
                     <Text style={[styles.countdownText, { color: expiring ? theme.danger : theme.textSecondary }]}>⏱ {tl}</Text>
@@ -158,7 +159,7 @@ export default function FlashScreen() {
                   >
                     {buyingId === o.id
                       ? <ActivityIndicator color={theme.buttonText} size="small" />
-                      : <Text style={[styles.buyBtnText, { color: theme.buttonText }]}>{tr('Acheter ')}{(o.flash_price / 100).toFixed(0)} €</Text>}
+                      : <Text style={[styles.buyBtnText, { color: theme.buttonText }]}>{tr('Acheter ')}{shortEuros(o.flash_price)}</Text>}
                   </TouchableOpacity>
                 )}
               </View>
