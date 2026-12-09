@@ -38,6 +38,18 @@ const EMPTY: Form = {
 
 const euros = (cents: number) => (cents / 100).toLocaleString(locale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 
+// Defined at module level: a component declared inside the screen is a new type on every render,
+// so React remounts its inputs on each keystroke and the keyboard closes.
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const { theme } = useTheme();
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={[styles.label, { color: theme.textSecondary }]}>{label}</Text>
+      {children}
+    </View>
+  );
+}
+
 export default function CampaignsScreen() {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -229,15 +241,6 @@ export default function CampaignsScreen() {
       </Modal>
     </View>
   );
-
-  function Field({ label, children }: { label: string; children: React.ReactNode }) {
-    return (
-      <View style={{ gap: 6 }}>
-        <Text style={[styles.label, { color: theme.textSecondary }]}>{label}</Text>
-        {children}
-      </View>
-    );
-  }
 }
 
 const styles = StyleSheet.create({
