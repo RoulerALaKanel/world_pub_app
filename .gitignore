@@ -25,3 +25,7 @@ local-db/*.sqlite*
 
 # Claude Code (local)
 .claude/worktrees/
+
+# Clés de comptes de service (Firebase, Google) : ne jamais commiter
+*adminsdk*.json
+*service-account*.json
