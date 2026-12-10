@@ -3,6 +3,7 @@ import {
   View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, TextInput, Alert, Modal, ScrollView,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAuth } from '../../src/context/AuthContext';
 import { useTheme } from '../../src/theme/ThemeContext';
@@ -53,6 +54,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 export default function CampaignsScreen() {
   const { user } = useAuth();
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<Form | null>(null);
@@ -180,7 +182,7 @@ export default function CampaignsScreen() {
       <Modal visible={!!form} animationType="slide" onRequestClose={() => setForm(null)}>
         {form && (
           <View style={[styles.container, { backgroundColor: theme.background }]}>
-            <View style={[styles.modalHead, { borderBottomColor: theme.border }]}>
+            <View style={[styles.modalHead, { borderBottomColor: theme.border, paddingTop: 16 + insets.top }]}>
               <TouchableOpacity onPress={() => setForm(null)}><Text style={{ color: theme.textSecondary }}>{tr('Annuler')}</Text></TouchableOpacity>
               <Text style={[styles.modalTitle, { color: theme.textPrimary }]}>{form.id ? tr('Modifier la campagne') : tr('Nouvelle campagne')}</Text>
               <TouchableOpacity onPress={save} disabled={saving}>
