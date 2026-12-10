@@ -71,7 +71,9 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
       Les commandes avec séquestre restent payées par Stripe, hors paiement intégré
 - [ ] Développer le paiement intégré des packs et des boosts : produits à créer dans App Store Connect et Google Play
       Console, achat dans l'app, puis activation côté serveur. Le portefeuille ne doit plus servir à les payer
-- [ ] Suppression de compte : un solde de moins de 10 € est abandonné après confirmation. D'accord ?
+- [x] Suppression de compte : décision du 10 décembre. Un solde de 10 € ou plus bloque la suppression tant qu'il n'est pas retiré ;
+      en dessous de 10 €, le solde restant est abandonné après confirmation (déjà en place, `delete_account`).
+      Testé sur Android le 10 décembre avec un solde de 29,10 € : message de refus demandant de retirer le solde
 - [ ] Signalements : qui les traite, et en combien de temps (Apple attend environ 24 h)
 - [ ] Notifications push : le module est configuré mais aucun code de l'app ne l'utilise. Les développer ou le retirer
 - [ ] Apple Pay / Google Pay : créer l'identifiant marchand `merchant.app.worldpub` ou retirer l'option

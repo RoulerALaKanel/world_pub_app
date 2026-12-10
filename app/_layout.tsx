@@ -17,6 +17,7 @@ import { ErrorBoundary } from '../src/lib/errorBoundary';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import '../src/i18n';
 import { APP_MAX_WIDTH } from '../src/lib/layout';
+import { PushBridge } from '../src/components/PushBridge';
 WebBrowser.maybeCompleteAuthSession();
 
 SplashScreen.preventAutoHideAsync();
@@ -32,6 +33,7 @@ function AppShell() {
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
+      <PushBridge />
       <View style={[styles.page, Platform.OS === 'web' && { backgroundColor: theme.surface }]}>
         <View style={[styles.column, Platform.OS === 'web' && [styles.webColumn, { borderColor: theme.border }]]}>
           <Stack screenOptions={{ headerShown: false }}>

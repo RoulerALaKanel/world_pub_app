@@ -338,6 +338,28 @@ export function createRpcs({ store, insertRow, now, nextCounter }) {
       return { success: true, boost };
     },
 
+    // Mirror of 20261210120000_push_notifications.sql
+    register_push_token({ p_token, p_platform }, uid) {
+      if (!uid) return fail('Non authentifié');
+      if (typeof p_token !== 'string' || p_token.length > 200 || !/^Expo(nent)?PushToken\[[^\]]+\]$/.test(p_token)) {
+        return fail('Jeton invalide');
+      }
+      const platform = p_platform || 'android';
+      const found = store.all('push_tokens').find((t) => t.token === p_token);
+      if (found) store.put('push_tokens', { ...found, user_id: uid, platform, updated_at: now() });
+      else insertRow('push_tokens', { token: p_token, user_id: uid, platform, updated_at: now() });
+      const mine = store.all('push_tokens').filter((t) => t.user_id === uid)
+        .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
+      for (const extra of mine.slice(10)) store.del('push_tokens', extra.id);
+      return { success: true };
+    },
+    unregister_push_token({ p_token }, uid) {
+      if (!uid) return fail('Non authentifié');
+      for (const t of store.all('push_tokens')) {
+        if (t.token === p_token && t.user_id === uid) store.del('push_tokens', t.id);
+      }
+      return { success: true };
+    },
     request_withdrawal({ p_amount }, uid) {
       if (!uid) return fail('Non authentifié');
       if (!p_amount || p_amount < 1000) return fail('Retrait minimum : 10 €');

@@ -536,6 +536,19 @@ function handleRest(req, res, url, body) {
       }
       const row = insertRow(table, table === 'profiles' && item.location_display != null ? withLocation(item) : item);
       written.push(table === 'profiles' ? store.put(table, storeSiret(row)) : row);
+      // Mirror of notify_new_message() (20261210120000_push_notifications.sql): no message text
+      if (table === 'messages') {
+        const c = store.get('conversations', row.conversation_id);
+        const to = c && (c.participant_a === row.sender_id ? c.participant_b : c.participant_a);
+        const target = to ? store.get('profiles', to) : null;
+        if (to && to !== row.sender_id && !target?.deleted_at) {
+          const sender = store.get('profiles', row.sender_id);
+          insertRow('notifications', {
+            user_id: to, type: 'message', title: 'Nouveau message',
+            body: sender?.display_name || 'World Pub', link: `/(tabs)/messages/${row.conversation_id}`, is_read: false,
+          });
+        }
+      }
     }
     if (!returnRep) { res.writeHead(201, CORS); return res.end(); }
     return finish(written, 201);

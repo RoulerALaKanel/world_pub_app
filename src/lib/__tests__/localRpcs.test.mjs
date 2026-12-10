@@ -73,3 +73,20 @@ test('only administrators list and resolve reports', () => {
   assert.equal(store.get('content_reports', report.id).status, 'resolved');
   assert.equal(rpc.resolve_report({ p_report_id: report.id, p_status: 'dismissed' }, 'admin').success, false);
 });
+
+test('push tokens: a phone follows whoever signs in on it, and only valid tokens are kept', () => {
+  const { rpc, store } = setup();
+  const token = 'ExponentPushToken[abc123]';
+  assert.equal(rpc.register_push_token({ p_token: token, p_platform: 'android' }, null).success, false);
+  assert.equal(rpc.register_push_token({ p_token: 'not-a-token' }, 'a').success, false);
+  assert.equal(rpc.register_push_token({ p_token: token, p_platform: 'android' }, 'a').success, true);
+  assert.equal(rpc.register_push_token({ p_token: token, p_platform: 'android' }, 'b').success, true);
+  const rows = store.all('push_tokens');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].user_id, 'b');
+  // Another account cannot remove a token that is not theirs
+  rpc.unregister_push_token({ p_token: token }, 'a');
+  assert.equal(store.all('push_tokens').length, 1);
+  rpc.unregister_push_token({ p_token: token }, 'b');
+  assert.equal(store.all('push_tokens').length, 0);
+});

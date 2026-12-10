@@ -12,7 +12,7 @@ export type ServerAction =
   | 'checkout_cart' | 'purchase_flash_offer' | 'update_order_status'
   | 'propose_order_price' | 'respond_order_offer' | 'submit_review'
   | 'activate_boost' | 'activate_commission_pack' | 'cancel_commission_pack' | 'request_withdrawal'
-  | 'generate_invoice'
+  | 'generate_invoice' | 'register_push_token' | 'unregister_push_token'
   | 'admin_list_reports' | 'resolve_report'
   | 'admin_list_withdrawals' | 'complete_withdrawal' | 'reject_withdrawal' | 'set_rib_verified';
 

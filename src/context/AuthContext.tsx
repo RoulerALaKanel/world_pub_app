@@ -6,6 +6,7 @@ import { Profile } from '../lib/database.types';
 import { withRetry } from '../lib/apiClient';
 import { cache, CacheTTL } from '../lib/cache';
 import { logger } from '../lib/logger';
+import { unregisterPush } from '../lib/push';
 
 interface AuthContextType {
   user: User | null;
@@ -168,6 +169,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     if (user) cache.invalidate(profileCacheKey(user.id));
+    // The phone must stop receiving this account's notifications (needs the session, so before signing out)
+    await unregisterPush();
     try {
       await supabase.auth.signOut();
     } catch (err) {
