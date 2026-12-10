@@ -2,6 +2,7 @@ import {
   View, Text, StyleSheet, TouchableOpacity, Image, Platform, ActivityIndicator, ScrollView,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
 import { useAppMode } from '../../src/context/AppModeContext';
@@ -29,6 +30,7 @@ const openProfile = (p: MapProfile) => {
 export default function MapScreen() {
   const { isInfluencerMode } = useAppMode();
   const { theme, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
   const kind = isInfluencerMode ? 'influencer' : 'merchant';
   const { profiles, unlocated, loading } = useMapProfiles(kind);
 
@@ -42,14 +44,16 @@ export default function MapScreen() {
           ? <NativeMap profiles={profiles} kind={kind} theme={theme} isDark={isDark} />
           : <Text style={[styles.unavailable, { color: theme.textSecondary }]}>{tr('La carte n’est pas encore disponible sur cet appareil.')}</Text>}
 
-        <View style={[styles.countPill, { backgroundColor: theme.surface, borderColor: theme.border }]} pointerEvents="none">
+        <View style={[styles.countPill, { backgroundColor: theme.surface, borderColor: theme.border, top: 12 + insets.top }]} pointerEvents="none">
           {loading
             ? <ActivityIndicator size="small" color={theme.accent} />
             : isInfluencerMode
               ? <Users size={13} color={theme.accent} strokeWidth={2} />
               : <Building2 size={13} color={theme.accent} strokeWidth={2} />}
           <Text style={[styles.countText, { color: theme.textPrimary }]}>
-            {isInfluencerMode ? tr('{0} influenceurs sur la carte', { 0: profiles.length }) : tr('{0} marques sur la carte', { 0: profiles.length })}{unlocated > 0 ? tr(' · {0} sans ville reconnue', { 0: unlocated }) : ''}
+            {isInfluencerMode
+              ? (profiles.length === 1 ? tr('{0} influenceur sur la carte', { 0: profiles.length }) : tr('{0} influenceurs sur la carte', { 0: profiles.length }))
+              : (profiles.length === 1 ? tr('{0} marque sur la carte', { 0: profiles.length }) : tr('{0} marques sur la carte', { 0: profiles.length }))}{unlocated > 0 ? tr(' · {0} sans ville reconnue', { 0: unlocated }) : ''}
           </Text>
         </View>
       </View>
