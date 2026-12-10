@@ -66,7 +66,11 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
 
 ## 5. Décisions à prendre
 - [ ] Icône : garder l'icône provisoire « WP » ou fournir un logo carré 1024×1024
-- [ ] Packs de commission et boosts : Apple et Google peuvent exiger leur paiement intégré. À trancher avant l'envoi
+- [x] Packs de commission et boosts : décision du 9 décembre, on les garde et on accepte la commission des stores.
+      Ils seront payés par le paiement intégré d'Apple et de Google (à développer une fois les comptes créés).
+      Les commandes avec séquestre restent payées par Stripe, hors paiement intégré
+- [ ] Développer le paiement intégré des packs et des boosts : produits à créer dans App Store Connect et Google Play
+      Console, achat dans l'app, puis activation côté serveur. Le portefeuille ne doit plus servir à les payer
 - [ ] Suppression de compte : un solde de moins de 10 € est abandonné après confirmation. D'accord ?
 - [ ] Signalements : qui les traite, et en combien de temps (Apple attend environ 24 h)
 - [ ] Notifications push : le module est configuré mais aucun code de l'app ne l'utilise. Les développer ou le retirer
@@ -81,6 +85,9 @@ Projet : `sielvdohzpvabehurkdv` (compte World Pub). L'ancien projet `lksjophszub
       (`20261208120000_private_siret`), appliqué en production et vérifié le 8 décembre
 - [ ] Les autres colonnes de `profiles` restent lisibles par tout utilisateur connecté (administrateur, dernière
       connexion, parrain…) : à examiner avant l'ouverture au public
+      Examiné le 10 décembre : règle `USING (true)` sur `profiles`, donc tout est lisible par tout connecté, dont `is_admin`,
+      `last_seen`, `deleted_at`. L'interrupteur « Profil public » ne protégeait rien : retiré de l'écran (en attente de commit).
+      Reste à décider : retirer la lecture de `is_admin` / `last_seen` / `deleted_at` (migration à tester écran par écran)
 - [x] Confirmation avant d'accepter une offre de prix, avec le montant débité, remboursé ou reçu (8 décembre,
       testée en local ; à vérifier sur téléphone avec le prochain build)
 - [x] Boutons d'ajout au panier des anciens « services » retirés (accueil, exploration, matching)
@@ -125,5 +132,7 @@ Tous les tests Android sont validés au 8 décembre. Les tests sur iPhone resten
 - [x] Listes « Découvrir les influenceurs / marques » (Android, 8 décembre)
 - [x] Messages en direct entre les deux comptes (Android et web, 8 décembre)
 - [x] Signalement et blocage, puis traitement dans l'administration (Android, 8 décembre)
-- [x] Suppression de compte avec un compte jetable (Android, 8 décembre)
+- [x] Suppression de compte avec un compte jetable (Android, 8 décembre ; confirmée de nouveau le 10 décembre)
+- [x] Campagne, matching et benchmark (Android, 10 décembre, build `ee498edb`) : création d'une campagne, matching sur les annonces,
+      benchmark par type de publicité. Ligne « Benchmark » dans les Paramètres à vérifier avec le build `1bea468b`
 - [x] Commande complète avec les deux comptes : achat, acceptation, livraison, validation, facture (7 décembre)

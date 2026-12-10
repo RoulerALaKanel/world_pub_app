@@ -49,7 +49,6 @@ export default function EditProfileScreen() {
   const [snapchat, setSnapchat] = useState(p?.snapchat_handle || '');
   const [kick, setKick] = useState(p?.kick_handle || '');
 
-  const [profilePublic, setProfilePublic] = useState<boolean>(p?.profile_public !== false);
   const [showLocation, setShowLocation] = useState<boolean>(p?.show_location !== false);
   const [showPrices, setShowPrices] = useState<boolean>(p?.show_prices !== false);
 
@@ -112,7 +111,6 @@ export default function EditProfileScreen() {
         twitch_handle: twitch.trim() || null,
         snapchat_handle: snapchat.trim() || null,
         kick_handle: kick.trim() || null,
-        profile_public: profilePublic,
         show_location: showLocation,
         show_prices: showPrices,
       };
@@ -145,7 +143,7 @@ export default function EditProfileScreen() {
     user, profile, displayName, bio, username, usernameError, location,
     selectedNiches, priceMin, priceMax, deliveryDays, isAvailable, languages,
     instagram, tiktok, youtube, twitch, snapchat, kick,
-    profilePublic, showLocation, showPrices, avatarUri, coverUri, isInfluencer,
+    showLocation, showPrices, avatarUri, coverUri, isInfluencer,
     p, refreshProfile,
   ]);
 
@@ -424,19 +422,6 @@ export default function EditProfileScreen() {
           </View>
 
           <View style={[styles.privacyCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={[styles.toggleRow, styles.toggleRowBorder, { borderBottomColor: theme.border }]}>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.toggleLabel, { color: theme.textPrimary }]}>{tr('Profil public')}</Text>
-                <Text style={[styles.toggleSub, { color: theme.textSecondary }]}>{tr('Visible par tous dans l\'explorateur')}</Text>
-              </View>
-              <Switch
-                value={profilePublic}
-                onValueChange={setProfilePublic}
-                trackColor={{ false: theme.border, true: theme.accent + '88' }}
-                thumbColor={profilePublic ? theme.accent : theme.textMuted}
-              />
-            </View>
-
             <View style={[styles.toggleRow, styles.toggleRowBorder, { borderBottomColor: theme.border }]}>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.toggleLabel, { color: theme.textPrimary }]}>{tr('Afficher la localisation')}</Text>
