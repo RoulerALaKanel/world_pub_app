@@ -11,6 +11,7 @@ import { useCart } from '../../src/context/CartContext';
 import { Radius } from '../../src/lib/theme';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { BackHeader } from '../../src/components/BackHeader';
+import { Avatar } from '../../src/components/Avatar';
 
 import { tr } from '../../src/i18n/tr';
 import { shortEuros } from '../../src/lib/money';
@@ -69,7 +70,7 @@ export default function MatchingScreen() {
       <StatusBar style="light" />
       <BackHeader title={tr('Matching IA')} />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.campPills}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.campPills}>
         {campaigns.map(c => (
           <TouchableOpacity key={c.id} style={[styles.campPill, { borderColor: theme.border, backgroundColor: theme.surface }, selectedCamp?.id === c.id && { backgroundColor: theme.accent, borderColor: theme.accent }]} onPress={() => runMatching(c)}>
             <Text style={[styles.campPillText, { color: theme.textSecondary }, selectedCamp?.id === c.id && styles.campPillTextActive]}>{c.title}</Text>
@@ -91,9 +92,7 @@ export default function MatchingScreen() {
             return (
               <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border, shadowColor: theme.accent }]}>
                 <View style={styles.cardTop}>
-                  <View style={[styles.avatar, { backgroundColor: rc.color + '22' }]}>
-                    <Text style={[styles.avatarInit, { color: rc.color }]}>{(inf.display_name || '?')[0]}</Text>
-                  </View>
+                  <Avatar uri={inf.avatar_url} name={inf.display_name} style={styles.avatar} />
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.infName, { color: theme.textPrimary }]}>{inf.display_name}</Text>
                     <Text style={[styles.infNiche, { color: theme.textSecondary }]}>{inf.niche}</Text>

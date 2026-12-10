@@ -279,6 +279,7 @@ export default function SettingsScreen() {
             <SettingsCard>
               <SettingsRow ionicon="trending-up-outline" label="ROI" onPress={goto('/screens/roi')} />
               <SettingsRow ionicon="git-network-outline" label={tr('Matching')} onPress={goto('/screens/matching')} />
+              <SettingsRow ionicon="bar-chart-outline" label={tr('Benchmark')} onPress={goto('/screens/benchmark')} />
               <SettingsRow ionicon="trophy-outline" label={tr('Classement')} onPress={goto('/screens/ranking')} last />
             </SettingsCard>
           </>

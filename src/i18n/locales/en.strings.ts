@@ -220,6 +220,8 @@ const EN: Record<string, string> = {
   "Beauté & Skincare": "Beauty & Skincare",
   "Beauté inclusive & conseil": "Inclusive beauty & advice",
   "Benchmark": "Benchmark",
+  "{0} service": "{0} service",
+  "{0} services": "{0} services",
   "Bio ({0}/200)": "Bio ({0}/200)",
   "Bio courte (optionnel)": "Short bio (optional)",
   "BioGlow Lab": "BioGlow Lab",

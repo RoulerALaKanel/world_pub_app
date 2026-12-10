@@ -71,7 +71,7 @@ export default function BenchmarkScreen() {
                 <View style={styles.benchTop}>
                   <Text style={styles.benchIcon}>{st.icon}</Text>
                   <Text style={[styles.benchLabel, { color: theme.textPrimary }]}>{st.label}</Text>
-                  <Text style={[styles.benchCount, { color: theme.textMuted }]}>{b.count} {tr(' services')}</Text>
+                  <Text style={[styles.benchCount, { color: theme.textMuted }]}>{b.count === 1 ? tr('{0} service', { 0: b.count }) : tr('{0} services', { 0: b.count })}</Text>
                 </View>
                 <View style={[styles.barWrap, { backgroundColor: theme.surfaceSecondary }]}>
                   <View style={[styles.bar, { width: `${pct}%` as any, backgroundColor: theme.gold }]} />
