@@ -15,6 +15,7 @@ import { MessageCircle, ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useBlockedIds } from '../../../src/lib/safety';
+import { Avatar } from '../../../src/components/Avatar';
 import { tr, locale } from '../../../src/i18n/tr';
 interface ConvWithProfile extends Conversation { partner?: Profile }
 
@@ -98,7 +99,6 @@ export default function MessagesListScreen() {
     };
   }, [user, loadConvs, subscribeConvList]);
 
-  const initials = (name?: string) => (name || '?')[0].toUpperCase();
 
   const visible = convs.filter((c) => !blockedIds.has(c.participant_a) && !blockedIds.has(c.participant_b));
 
@@ -139,8 +139,8 @@ export default function MessagesListScreen() {
                 onPress={() => router.push(`/(tabs)/messages/${conv.id}` as any)}
                 activeOpacity={0.75}
               >
-                <View style={[styles.convAvatar, { backgroundColor: theme.accent + '22' }]}>
-                  <Text style={[styles.convAvatarText, { color: theme.accent }]}>{initials(conv.partner?.display_name)}</Text>
+                <View>
+                  <Avatar uri={conv.partner?.avatar_url} name={conv.partner?.display_name} style={styles.convAvatar} />
                   <View style={[styles.convOnline, { backgroundColor: online ? theme.success : theme.border, borderColor: theme.surface }]} />
                 </View>
                 <View style={{ flex: 1 }}>
@@ -172,8 +172,7 @@ const styles = StyleSheet.create({
   emptySub: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
 
   convCard: { flexDirection: 'row', alignItems: 'center', borderRadius: Radius.md, padding: 14, gap: 12, borderWidth: 1 },
-  convAvatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', position: 'relative' },
-  convAvatarText: { fontSize: 18, fontWeight: '700' },
+  convAvatar: { width: 48, height: 48, borderRadius: 24 },
   convOnline: { position: 'absolute', bottom: 1, right: 1, width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
   convName: { fontSize: 15, fontWeight: '600' },
   convTime: { fontSize: 12, marginTop: 2 },

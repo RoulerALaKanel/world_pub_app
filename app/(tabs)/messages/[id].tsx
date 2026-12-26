@@ -18,6 +18,7 @@ import { useTheme } from '../../../src/theme/ThemeContext';
 import { ChevronLeft, Send, Shield, MoreVertical } from 'lucide-react-native';
 
 import { useBlockedIds } from '../../../src/lib/safety';
+import { Avatar } from '../../../src/components/Avatar';
 import { SafetyMenu } from '../../../src/components/SafetyMenu';
 import { tr, locale } from '../../../src/i18n/tr';
 function isOnline(lastSeen?: string | null): boolean {
@@ -149,7 +150,6 @@ export default function ConversationScreen() {
   };
 
   const online = isOnline((partner as any)?.last_seen);
-  const initials = (name?: string | null) => (name || '?')[0].toUpperCase();
 
   if (loading) {
     return (
@@ -173,9 +173,7 @@ export default function ConversationScreen() {
           <ChevronLeft size={22} color={theme.textSecondary} strokeWidth={2} />
         </TouchableOpacity>
         <View style={{ position: 'relative' }}>
-          <View style={[styles.avatar, { backgroundColor: theme.accent + '33' }]}>
-            <Text style={[styles.avatarText, { color: theme.accent }]}>{initials(partner?.display_name)}</Text>
-          </View>
+          <Avatar uri={partner?.avatar_url} name={partner?.display_name} style={styles.avatar} />
           {online && <View style={[styles.onlineDot, { backgroundColor: theme.success, borderColor: theme.background }]} />}
         </View>
         <View style={{ flex: 1 }}>
@@ -273,8 +271,7 @@ const styles = StyleSheet.create({
 
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, gap: 12 },
   backBtn: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 15, fontWeight: '700' },
+  avatar: { width: 36, height: 36, borderRadius: 18 },
   name: { fontSize: 16, fontWeight: '700' },
   status: { fontSize: 11, marginTop: 1 },
   onlineDot: { position: 'absolute', bottom: 0, right: 0, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
